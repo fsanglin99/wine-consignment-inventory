@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f6f1">
+  <title>寄酒小帳｜寄放酒品管理</title>
+  <style>
+    :root {
+      --ink:#202b25; --muted:#78827b; --line:#e8ebe5; --paper:#fff; --canvas:#f5f6f1;
+      --green:#315d49; --green-soft:#eaf1eb; --gold:#a87636; --red:#af5147;
+      font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--canvas);color:var(--ink)}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    .app{min-height:100vh}
+    .sidebar{position:fixed;inset:0 auto 0 0;width:218px;padding:25px 15px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column}
+    .brand{display:flex;align-items:center;gap:10px;padding:0 10px 33px}
+    .brand-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--green);color:white;font-size:20px}
+    .brand-title{font-size:16px;font-weight:750;letter-spacing:.04em}
+    .brand-caption{font-size:10px;color:var(--muted);letter-spacing:.13em;margin-top:2px}
+    .nav-label{padding:0 11px 9px;color:#9aa19b;font-size:10px;letter-spacing:.12em}
+    .nav-item{padding:11px;border-radius:9px;color:#59665e;font-size:13px;margin-bottom:5px}
+    .nav-item.active{background:var(--green-soft);color:var(--green);font-weight:650}
+    .nav-item .nav-symbol{display:inline-block;width:25px;font-size:16px;vertical-align:-1px}
+    .side-note{margin-top:auto;border-top:1px solid var(--line);padding:15px 10px 0;color:var(--muted);font-size:11px;line-height:1.7}
+    .main{margin-left:218px;padding:32px clamp(18px,4vw,55px) 48px;max-width:1550px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:25px}
+    .eyebrow{font-size:11px;color:var(--muted);margin-bottom:7px}
+    h1{font-size:26px;line-height:1.2;margin:0;font-weight:720;letter-spacing:-.025em}
+    .subheading{color:var(--muted);font-size:12px;margin-top:7px}
+    .button{border:1px solid var(--line);background:white;border-radius:9px;padding:9px 13px;color:var(--ink);font-size:12px;font-weight:620}
+    .button:hover{border-color:#b9c9bd}
+    .button.primary{background:var(--green);border-color:var(--green);color:#fff}
+    .button.primary:hover{background:#284d3b}
+    .button .plus{font-size:16px;margin-right:4px}
+    .summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:23px}
+    .metric{background:white;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+    .metric-label{font-size:11px;color:var(--muted)}
+    .metric-value{font-size:24px;font-weight:720;margin-top:9px;letter-spacing:-.03em}
+    .metric-caption{font-size:10px;color:var(--muted);margin-top:5px}
+    .inventory{background:white;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+    .inventory-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;padding:19px 20px 15px}
+    .section-title{font-size:15px;font-weight:700}
+    .section-subtitle{font-size:11px;color:var(--muted);margin-top:4px}
+    .filters{display:flex;gap:8px}
+    .search{position:relative}
+    .search:before{content:"⌕";position:absolute;left:10px;top:7px;color:#869088;font-size:17px}
+    .search input,.filters select{height:34px;background:#fff;border:1px solid var(--line);border-radius:8px;outline:0;color:var(--ink);font-size:11px}
+    .search input{width:205px;padding:0 10px 0 29px}
+    .filters select{padding:0 24px 0 9px}
+    .search input:focus,.filters select:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:#89a491;box-shadow:0 0 0 3px #315d4915}
+    .desktop-list{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;text-align:left}
+    thead{background:#fafbf8}
+    th{padding:10px 11px;color:#858e88;font-size:9px;font-weight:650;letter-spacing:.08em;white-space:nowrap}
+    td{padding:12px 11px;border-top:1px solid #eff1ec;font-size:11px;white-space:nowrap}
+    th:first-child,td:first-child{padding-left:19px}
+    th:last-child,td:last-child{padding-right:17px}
+    .product{display:flex;align-items:center;gap:10px;min-width:178px;white-space:normal}
+    .thumb{width:43px;height:46px;flex:none;border-radius:8px;background:#f2f1eb;display:grid;place-items:center;overflow:hidden;font-size:20px;color:#8d967f}
+    .thumb img{width:100%;height:100%;object-fit:cover}
+    .product-name{font-size:12px;font-weight:650;line-height:1.4}
+    .product-sub{font-size:10px;color:var(--muted);margin-top:3px}
+    .price{font-variant-numeric:tabular-nums;font-weight:600}
+    .badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf4ef;color:#426d52;font-size:9px;font-weight:650}
+    .badge.sold{background:#f1f1ee;color:#797e78}
+    .row-actions{display:flex;justify-content:flex-end;gap:5px}
+    .icon-btn{border:1px solid transparent;background:transparent;border-radius:7px;color:#778279;padding:5px 7px;font-size:12px}
+    .icon-btn:hover{border-color:var(--line);background:#f8f9f6;color:var(--green)}
+    .mobile-list{display:none}
+    .empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:12px}
+    .inventory-foot{border-top:1px solid var(--line);padding:11px 19px;color:var(--muted);font-size:10px;display:flex;justify-content:space-between;gap:8px}
+    .overlay{position:fixed;inset:0;z-index:5;background:#1d29239c;display:none;align-items:center;justify-content:center;padding:14px}
+    .overlay.open{display:flex}
+    .modal{width:min(100%,560px);max-height:94vh;overflow:auto;background:#fff;border-radius:15px;box-shadow:0 24px 80px #0003}
+    .modal-head{position:sticky;top:0;z-index:1;background:#fff;display:flex;justify-content:space-between;align-items:flex-start;padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+    .modal-title{font-size:17px;font-weight:720}
+    .modal-desc{color:var(--muted);font-size:10px;margin-top:5px;line-height:1.5}
+    .close{border:0;background:transparent;color:#7a847e;font-size:21px;padding:0 0 0 12px}
+    .form{padding:16px 20px 19px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+    .field.full{grid-column:1/-1}
+    .field label{color:#657168;font-size:10px;font-weight:620}
+    .field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:8px;outline:none;padding:0 10px;color:var(--ink);font-size:12px;background:#fff}
+    .field input,.field select{height:37px}
+    .field textarea{resize:vertical;min-height:60px;padding-top:9px}
+    .field input::placeholder,.field textarea::placeholder{color:#abb2ac}
+    .field-hint{color:#929b94;font-size:9px;line-height:1.45}
+    .photo-picker{display:flex;gap:12px;align-items:center}
+    .photo-preview{width:69px;height:69px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:#f3f3ed;color:#8a948b;font-size:22px}
+    .photo-preview img{width:100%;height:100%;object-fit:cover}
+    .photo-control{min-width:0}
+    .photo-control input{height:auto!important;padding:6px!important;font-size:10px!important}
+    .photo-control .field-hint{margin-top:5px}
+    .photo-step{padding:18px 20px 20px}
+    .photo-step-title{font-size:13px;font-weight:700;margin-bottom:5px}
+    .privacy-note,.ocr-status{font-size:10px;color:var(--muted);line-height:1.6}
+    .privacy-note{padding:10px 11px;background:#f5f7f3;border-radius:8px;margin:10px 0 14px}
+    .photo-stage{display:flex;gap:14px;align-items:center}
+    .photo-stage .photo-preview{width:104px;height:128px;border:1px dashed #d9dfd8}
+    .photo-stage .photo-preview img{object-fit:contain}
+    .photo-stage-actions{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+    .photo-stage-actions input{max-width:100%;font-size:11px}
+    .ocr-status{min-height:18px;margin-top:10px}
+    .ocr-status.error{color:var(--red)}
+    .ocr-status.success{color:var(--green)}
+    .ocr-progress{height:4px;background:#edf0eb;border-radius:4px;overflow:hidden;margin-top:7px}
+    .ocr-progress span{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
+    .ocr-result{border:1px solid var(--line);border-radius:8px;padding:10px 11px;margin-top:10px;font-size:10px}
+    .ocr-result strong{font-size:11px}
+    .ocr-result details{margin-top:8px}
+    .ocr-result summary{cursor:pointer;color:var(--green)}
+    .ocr-result pre{max-height:110px;overflow:auto;white-space:pre-wrap;word-break:break-word;color:#5e6961;font:inherit;font-size:10px;line-height:1.55;margin:7px 0 0}
+    .form-photo{display:flex;align-items:center;gap:10px}
+    .form-photo-preview{width:46px;height:52px;display:grid;place-items:center;overflow:hidden;border-radius:8px;background:#f3f3ed;color:#8a948b;font-size:18px;flex:none}
+    .form-photo-preview img{width:100%;height:100%;object-fit:cover}
+    .form-photo-actions{display:flex;gap:5px;flex-wrap:wrap}
+    .form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
+    .toast{position:fixed;right:20px;bottom:20px;z-index:9;padding:11px 15px;border-radius:10px;background:#203a2d;color:white;font-size:12px;box-shadow:0 8px 30px #0002;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;max-width:calc(100vw - 40px)}
+    .toast.show{opacity:1;transform:translateY(0)}
+    [hidden]{display:none!important}
+    @media(max-width:1050px){.sidebar{width:180px}.main{margin-left:180px;padding-left:22px;padding-right:22px}.inventory-head{align-items:flex-start;flex-direction:column}.filters{width:100%}.search{flex:1}.search input{width:100%}}
+    @media(max-width:700px){
+      .sidebar{position:static;width:auto;height:58px;flex-direction:row;align-items:center;padding:7px 14px;border-right:0;border-bottom:1px solid var(--line)}
+      .brand{padding:0}.brand-icon{width:34px;height:34px}.brand-title{font-size:15px}.nav-label,.nav-item,.side-note{display:none}
+      .main{margin:0;padding:21px 13px calc(28px + env(safe-area-inset-bottom))}
+      .topbar{align-items:center;margin-bottom:17px}h1{font-size:22px}.eyebrow{font-size:10px}.subheading{font-size:10px;max-width:230px}
+      .topbar .button{padding:9px 10px;white-space:nowrap;font-size:11px}
+      .summary{gap:7px;margin-bottom:15px}.metric{padding:12px 11px;border-radius:10px}.metric-value{font-size:19px;margin-top:7px}.metric-label{font-size:9px}.metric-caption{font-size:8px}
+      .inventory-head{padding:15px 13px 12px}.filters{display:grid;grid-template-columns:1fr 1fr}.search{grid-column:1/-1}.search input{height:38px}.filters select{height:36px}
+      .desktop-list{display:none}.mobile-list{display:block}
+      .wine-card{padding:13px;border-top:1px solid #eff1ec}
+      .card-main{display:flex;gap:11px;align-items:flex-start}
+      .card-photo{width:62px;height:70px;flex:none;border-radius:9px;overflow:hidden;background:#f3f3ed;display:grid;place-items:center;color:#8a948b;font-size:23px}
+      .card-photo img{width:100%;height:100%;object-fit:cover}
+      .card-info{flex:1;min-width:0}
+      .card-name-row{display:flex;justify-content:space-between;align-items:flex-start;gap:7px}
+      .card-name{font-size:13px;font-weight:700;line-height:1.4}
+      .card-sub{font-size:10px;color:var(--muted);margin-top:4px}
+      .card-price{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:12px;padding:9px 0;border-top:1px solid #f0f1ed;border-bottom:1px solid #f0f1ed}
+      .price-label{color:var(--muted);font-size:8px;white-space:nowrap}.price-value{font-size:10px;font-weight:650;margin-top:3px;white-space:nowrap}
+      .card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
+      .card-owner{font-size:9px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .card-actions{display:flex;gap:5px;flex:none}.card-actions .button{padding:7px 8px;font-size:9px}
+      .inventory-foot{padding:10px 13px;font-size:9px}.modal{max-height:calc(100dvh - 18px);border-radius:14px}.modal-head{padding:15px 15px 12px}.form{padding:13px 15px 16px}.form-grid{gap:10px}.field label{font-size:9px}.field input,.field select{height:39px}
+      .toast{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
+    }
+    @media(max-width:360px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.subheading{display:none}.card-price{gap:3px}.price-value{font-size:9px}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-icon" aria-hidden="true">♜</div><div><div class="brand-title">寄酒小帳</div><div class="brand-caption">CELLAR SALE NOTES</div></div></div>
+      <div class="nav-label">寄售管理</div><div class="nav-item active"><span class="nav-symbol">▦</span>寄放酒品</div>
+      <div class="side-note">整理朋友寄放的酒品<br>估價與待售數量一目了然</div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">寄售管理　/　酒品清單</div><h1>朋友寄放的酒</h1><div class="subheading">登記酒況、估價與建議售價，方便整理出清</div></div>
+        <button class="button primary" id="addWine"><span class="plus">＋</span>新增酒品</button>
+      </header>
+      <section class="summary" aria-label="庫存摘要">
+        <div class="metric"><div class="metric-label">酒品項目</div><div class="metric-value" id="statKinds">0</div><div class="metric-caption">已登記的酒款</div></div>
+        <div class="metric"><div class="metric-label">待售瓶數</div><div class="metric-value" id="statBottles">0</div><div class="metric-caption">目前可售數量</div></div>
+        <div class="metric"><div class="metric-label">建議售價總額</div><div class="metric-value" id="statValue">NT$ 0</div><div class="metric-caption">按建議售價 × 待售瓶數估算</div></div>
+      </section>
+      <section class="inventory">
+        <div class="inventory-head">
+          <div><div class="section-title">酒品清單</div><div class="section-subtitle">網路估價可手動記錄金額及查價來源；不會自動抓取網路價格。</div></div>
+          <div class="filters">
+            <label class="search"><input id="search" type="search" placeholder="搜尋酒名、寄放人或產區" aria-label="搜尋酒品"></label>
+            <select id="categoryFilter" aria-label="依酒類篩選"><option value="">所有酒類</option></select>
+            <select id="statusFilter" aria-label="依售出狀態篩選"><option value="">全部狀態</option><option value="selling">待售中</option><option value="sold">已售完</option></select>
+          </div>
+        </div>
+        <div class="desktop-list"><table><thead><tr><th>酒品／照片</th><th>年份・產區</th><th>數量</th><th>估價</th><th>網路估價</th><th>建議售價</th><th>寄放人</th><th>狀態</th><th></th></tr></thead><tbody id="wineRows"></tbody></table></div>
+        <div class="mobile-list" id="mobileRows"></div>
+        <div class="empty" id="empty" hidden></div>
+        <div class="inventory-foot"><span id="rowCount">共 0 筆</span><span>資料僅儲存在這台裝置的瀏覽器</span></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="overlay" id="wineOverlay" role="dialog" aria-modal="true" aria-labelledby="wineModalTitle">
+    <div class="modal">
+      <div class="modal-head"><div><div class="modal-title" id="wineModalTitle">新增寄放酒品</div><div class="modal-desc" id="wineModalDesc">先拍下酒標，試著讀取酒款資訊，再確認內容。</div></div><button class="close" data-close aria-label="關閉">×</button></div>
+      <section class="photo-step" id="photoStep">
+        <div class="photo-step-title">第 1 步・拍攝酒標</div>
+        <div class="privacy-note">照片留在這台裝置並由瀏覽器本機辨識，不會上傳照片或辨識文字。首次使用需連網向 jsDelivr／Tesseract 模型站下載 OCR 程式與語言模型；無法載入時仍可手動輸入。</div>
+        <div class="photo-stage">
+          <div class="photo-preview" id="photoPreview">📷</div>
+          <div class="photo-stage-actions">
+            <input id="winePhoto" type="file" accept="image/*" capture="environment" aria-label="拍攝或選擇酒標照片">
+            <button class="button primary" id="runOcr" type="button" disabled>辨識酒標資訊</button>
+            <button class="button small" id="manualEntry" type="button">略過辨識，手動輸入</button>
+          </div>
+        </div>
+        <div class="ocr-status" id="ocrStatus" role="status" aria-live="polite">可拍攝瓶身正面或選擇酒標照片開始。</div>
+        <div class="ocr-progress" id="ocrProgress" hidden><span id="ocrProgressBar"></span></div>
+      </section>
+      <form class="form" id="wineForm" hidden>
+        <div class="ocr-result" id="ocrResult" hidden><strong id="ocrResultSummary"></strong><details><summary>檢視辨識出的原始文字</summary><pre id="ocrText"></pre></details></div>
+        <div class="form-grid">
+          <div class="field full"><label>酒標照片</label><div class="form-photo"><div class="form-photo-preview" id="formPhotoPreview">📷</div><div><div class="form-photo-actions"><button class="button small" type="button" id="changePhoto">重新拍攝／更換照片</button><button class="button small" type="button" id="removePhoto">移除照片</button></div><div class="field-hint" id="formOcrNote">辨識結果只是預填建議，請核對酒標後再儲存。</div></div></div></div>
+          <div class="field full"><label for="wineName">品名 *</label><input id="wineName" name="name" required maxlength="80" placeholder="例如：山崎 12 年"></div>
+          <div class="field"><label for="wineCategory">酒類</label><select id="wineCategory" name="category"><option value="">未分類</option><option>紅酒</option><option>白酒</option><option>威士忌</option><option>清酒</option><option>香檳</option><option>白蘭地</option><option>其他</option></select></div>
+          <div class="field"><label for="wineYear">年份</label><input id="wineYear" name="year" inputmode="numeric" maxlength="12" placeholder="年份／無年份"></div>
+          <div class="field full"><label for="wineRegion">產區（選填）</label><input id="wineRegion" name="region" maxlength="70" placeholder="例如：日本・山崎"></div>
+          <div class="field"><label for="wineQty">數量（瓶）*</label><input id="wineQty" name="quantity" type="number" min="0" step="1" value="1" required></div>
+          <div class="field"><label for="wineOwner">寄放人</label><input id="wineOwner" name="owner" maxlength="50" placeholder="朋友姓名"></div>
+          <div class="field"><label for="wineEstimate">估價（每瓶）</label><input id="wineEstimate" name="estimate" type="number" min="0" step="1" inputmode="numeric" placeholder="NT$"></div>
+          <div class="field"><label for="wineOnline">網路估價（每瓶）</label><input id="wineOnline" name="onlineEstimate" type="number" min="0" step="1" inputmode="numeric" placeholder="NT$"></div>
+          <div class="field full"><label for="wineSource">網路估價來源／日期</label><input id="wineSource" name="onlineSource" maxlength="100" placeholder="手動輸入，例如：酒商網站，2026/12/30"><div class="field-hint">此原型不會自動連網查價，請自行比價後填入。</div></div>
+          <div class="field"><label for="wineSuggested">建議售價（每瓶）</label><input id="wineSuggested" name="suggestedPrice" type="number" min="0" step="1" inputmode="numeric" placeholder="NT$"></div>
+          <div class="field"><label for="wineStatus">售出狀態</label><select id="wineStatus" name="status"><option value="selling">待售中</option><option value="sold">已售完</option></select></div>
+          <div class="field full"><label for="wineNotes">備註</label><textarea id="wineNotes" name="notes" maxlength="500" placeholder="保存狀況、包裝、取貨方式等"></textarea></div>
+        </div>
+        <div class="form-actions"><button class="button" type="button" data-close>取消</button><button class="button primary" type="submit">儲存酒品</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="overlay" id="stockOverlay" role="dialog" aria-modal="true" aria-labelledby="stockModalTitle">
+    <div class="modal" style="max-width:410px">
+      <div class="modal-head"><div><div class="modal-title" id="stockModalTitle">登記庫存異動</div><div class="modal-desc" id="stockWineName"></div></div><button class="close" data-close aria-label="關閉">×</button></div>
+      <form class="form" id="stockForm">
+        <div class="form-grid"><div class="field"><label for="stockAction">異動類型</label><select id="stockAction" name="action"><option value="in">入庫</option><option value="out">出庫</option><option value="sold">售出</option></select></div><div class="field"><label for="stockQuantity">瓶數</label><input id="stockQuantity" name="quantity" type="number" min="1" step="1" value="1" required></div></div>
+        <div class="form-actions"><button class="button" type="button" data-close>取消</button><button class="button primary" type="submit">確認異動</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "consignment-wine-ledger-v1";
+      const $ = id => document.getElementById(id);
+      let wines = load();
+      let editingId = null, stockId = null, photoData = "", ocrWorkerPromise = null;
+      let toastTimer;
+      function load() {
+        try {
+          const data = localStorage.getItem(STORAGE_KEY);
+          if (data === null) return [];
+          const parsed = JSON.parse(data);
+          if (!Array.isArray(parsed)) throw new Error("資料格式錯誤");
+          return parsed;
+        } catch (error) {
+          console.error("讀取酒品資料失敗", error);
+          return [];
+        }
+      }
+      function persist() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(wines)); return true; }
+        catch (error) { console.error("儲存酒品資料失敗", error); toast("儲存失敗，可能是照片佔用空間過多。請移除部分照片後再試。"); return false; }
+      }
+      function esc(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+      }
+      const money = value => value === "" || value == null || !Number.isFinite(Number(value)) ? "—" : `NT$ ${Number(value).toLocaleString("zh-TW")}`;
+      function imageMarkup(photo, cssClass) {
+        return `<div class="${cssClass}">${photo ? `<img src="${esc(photo)}" alt="酒品照片">` : "🍷"}</div>`;
+      }
+      function toast(message) {
+        const box = $("toast"); box.textContent = message; box.classList.add("show");
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => box.classList.remove("show"), 2700);
+      }
+      function render() {
+        const query = $("search").value.trim().toLocaleLowerCase();
+        const category = $("categoryFilter").value, status = $("statusFilter").value;
+        const matches = wines.filter(wine => {
+          const searchable = [wine.name,wine.category,wine.year,wine.region,wine.owner,wine.notes].join(" ").toLocaleLowerCase();
+          return (!query || searchable.includes(query)) && (!category || wine.category === category) && (!status || wine.status === status);
+        });
+        $("wineRows").innerHTML = matches.map(wine => `<tr>
+          <td><div class="product">${imageMarkup(wine.photo,"thumb")}<div><div class="product-name">${esc(wine.name)}</div><div class="product-sub">${esc(wine.category || "未分類")}</div></div></div></td>
+          <td>${esc(wine.year || "—")}<br><span class="product-sub">${esc(wine.region || "—")}</span></td>
+          <td>${Number(wine.quantity)} 瓶</td><td class="price">${money(wine.estimate)}</td><td class="price">${money(wine.onlineEstimate)}</td>
+          <td class="price">${money(wine.suggestedPrice)}</td><td>${esc(wine.owner || "—")}</td>
+          <td><span class="badge ${wine.status === "sold" ? "sold" : ""}">${wine.status === "sold" ? "已售完" : "待售中"}</span></td>
+          <td><div class="row-actions"><button class="icon-btn" data-stock="${esc(wine.id)}" title="庫存異動" aria-label="異動 ${esc(wine.name)} 數量">↕</button><button class="icon-btn" data-edit="${esc(wine.id)}" title="編輯" aria-label="編輯 ${esc(wine.name)}">✎</button></div></td>
+        </tr>`).join("");
+        $("mobileRows").innerHTML = matches.map(wine => `<article class="wine-card">
+          <div class="card-main">${imageMarkup(wine.photo,"card-photo")}<div class="card-info">
+            <div class="card-name-row"><div class="card-name">${esc(wine.name)}</div><span class="badge ${wine.status === "sold" ? "sold" : ""}">${wine.status === "sold" ? "已售完" : "待售中"}</span></div>
+            <div class="card-sub">${esc(wine.category || "未分類")}・${esc(wine.year || "年份未填")}・${esc(wine.region || "產區未填")}</div>
+            <div class="card-sub">待售 ${Number(wine.quantity)} 瓶　${wine.owner ? `・寄放人 ${esc(wine.owner)}` : ""}</div>
+          </div></div>
+          <div class="card-price"><div><div class="price-label">估價／瓶</div><div class="price-value">${money(wine.estimate)}</div></div><div><div class="price-label">網路估價／瓶</div><div class="price-value">${money(wine.onlineEstimate)}</div></div><div><div class="price-label">建議售價／瓶</div><div class="price-value">${money(wine.suggestedPrice)}</div></div></div>
+          <div class="card-bottom"><div class="card-owner">${wine.onlineSource ? `網路來源：${esc(wine.onlineSource)}` : (wine.notes ? esc(wine.notes) : "尚無備註")}</div><div class="card-actions"><button class="button" data-stock="${esc(wine.id)}">庫存異動</button><button class="button" data-edit="${esc(wine.id)}">編輯</button></div></div>
+        </article>`).join("");
+        $("empty").textContent = wines.length === 0
+          ? "目前還沒有酒品，點選「新增酒品」開始建立寄放清單。"
+          : "沒有符合條件的酒品，試試其他搜尋條件。";
+        $("empty").hidden = matches.length > 0;
+        $("rowCount").textContent = `顯示 ${matches.length} 筆／共 ${wines.length} 筆`;
+        $("statKinds").textContent = wines.length;
+        $("statBottles").textContent = wines.reduce((sum,wine) => sum + (wine.status === "sold" ? 0 : Number(wine.quantity || 0)),0);
+        $("statValue").textContent = money(wines.reduce((sum,wine) => sum + (wine.status === "sold" ? 0 : Number(wine.suggestedPrice || 0) * Number(wine.quantity || 0)),0));
+        const categories = [...new Set(wines.map(wine => wine.category).filter(Boolean))].sort((a,b) => a.localeCompare(b,"zh-Hant"));
+        const filter = $("categoryFilter"), selected = filter.value;
+        filter.innerHTML = '<option value="">所有酒類</option>' + categories.map(item => `<option value="${esc(item)}">${esc(item)}</option>`).join("");
+        filter.value = categories.includes(selected) ? selected : "";
+      }
+      function showPhoto(data) {
+        photoData = data || "";
+        $("photoPreview").innerHTML = photoData ? `<img src="${esc(photoData)}" alt="酒品照片預覽">` : "🍷";
+        $("formPhotoPreview").innerHTML = photoData ? `<img src="${esc(photoData)}" alt="已選酒標照片">` : "📷";
+        $("removePhoto").disabled = !photoData;
+      }
+      function setOCRStatus(message, kind) {
+        const status = $("ocrStatus");
+        status.textContent = message;
+        status.className = `ocr-status${kind ? ` ${kind}` : ""}`;
+      }
+      function loadTesseract() {
+        if (window.Tesseract) return Promise.resolve(window.Tesseract);
+        return new Promise((resolve, reject) => {
+          let script = document.querySelector("script[data-local-ocr]");
+          if (!script) {
+            script = document.createElement("script");
+            script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+            script.async = true;
+            script.dataset.localOcr = "true";
+          }
+          script.addEventListener("load", () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error("OCR 程式未能啟動")), {once:true});
+          script.addEventListener("error", () => {
+            script.remove();
+            reject(new Error("無法下載 OCR 程式"));
+          }, {once:true});
+          if (script.dataset.loaded === "true" && window.Tesseract) resolve(window.Tesseract);
+          script.addEventListener("load", () => { script.dataset.loaded = "true"; }, {once:true});
+          if (!script.isConnected) document.head.appendChild(script);
+        });
+      }
+      async function getOCRWorker() {
+        if (!ocrWorkerPromise) {
+          ocrWorkerPromise = loadTesseract().then(Tesseract => Tesseract.createWorker("chi_tra+eng", 1, {
+            logger: message => {
+              if (message.status === "recognizing text") {
+                const percent = Math.max(0, Math.min(100, Math.round((message.progress || 0) * 100)));
+                $("ocrProgressBar").style.width = `${percent}%`;
+                setOCRStatus(`正在本機辨識酒標… ${percent}%`);
+              } else if (message.status) {
+                setOCRStatus(message.status === "loading language traineddata" ? "正在下載中英文辨識模型（僅首次使用）…" : "正在準備本機辨識模型…");
+              }
+            }
+          }, {
+            workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js",
+            corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1",
+            langPath: "https://tessdata.projectnaptha.com/4.0.0",
+            cacheMethod: "write",
+            gzip: true
+          }));
+          ocrWorkerPromise.catch(() => { ocrWorkerPromise = null; });
+        }
+        return ocrWorkerPromise;
+      }
+      const regionTerms = [
+        [/napa valley/i, "美國・納帕谷"], [/bordeaux/i, "法國・波爾多"], [/bourgogne|burgundy/i, "法國・勃根地"],
+        [/champagne/i, "法國・香檳區"], [/barossa valley/i, "澳洲・巴羅莎谷"], [/rioja/i, "西班牙・里奧哈"],
+        [/marlborough/i, "紐西蘭・馬爾堡"], [/tuscany|toscana/i, "義大利・托斯卡尼"], [/barolo/i, "義大利・巴羅洛"],
+        [/speyside/i, "蘇格蘭・斯佩賽"], [/山崎|yamazaki/i, "日本・山崎"]
+      ];
+      function parseLabel(data) {
+        const raw = String(data.text || "").trim();
+        const overall = Number(data.confidence) || 0;
+        const lines = (data.lines || []).map(line => ({
+          text: String(line.text || "").trim(),
+          confidence: Number(line.confidence) || overall
+        })).filter(line => line.text);
+        const trusted = lines.filter(line => line.confidence >= 58);
+        const result = {name:"", year:"", category:"", region:"", confidence:Math.round(overall), raw};
+        const yearLine = trusted.find(line => {
+          const hasYear = /\b(?:19\d{2}|20[0-3]\d)\b/.test(line.text);
+          const isVintageContext = /\b(vintage|mill[eé]sime)\b|年份|年分/i.test(line.text);
+          return hasYear && (isVintageContext || /^\D{0,4}(?:19\d{2}|20[0-3]\d)\D{0,4}$/.test(line.text));
+        });
+        if (yearLine && yearLine.confidence >= 65) {
+          const match = yearLine.text.match(/\b(?:19\d{2}|20[0-3]\d)\b/);
+          if (match) result.year = match[0];
+        }
+        const searchable = trusted.map(line => line.text).join("\n");
+        const compactSearchable = searchable.replace(/\s+/g, "");
+        const categoryRules = [
+          [/\bwhisk(?:y|ey)\b|威士忌/i, "威士忌"],
+          [/\bbrandy\b|白蘭地/i, "白蘭地"],
+          [/\bchampagne\b|\bsparkling\b|香檳/i, "香檳"],
+          [/\bsake\b|\bjunmai\b|\bdaiginjo\b|清酒|純米|大吟[釀醸]|本釀造/i, "清酒"],
+          [/\bwhite wine\b|\bsauvignon blanc\b|\bchardonnay\b|白酒/i, "白酒"],
+          [/\bred wine\b|\bcabernet\b|\bmerlot\b|\bpinot noir\b|\bshiraz\b|\bsangiovese\b|紅酒/i, "紅酒"]
+        ];
+        const category = categoryRules.find(rule => rule[0].test(searchable) || rule[0].test(compactSearchable));
+        if (category) result.category = category[1];
+        for (const [pattern, region] of regionTerms) {
+          if (pattern.test(searchable) || pattern.test(compactSearchable)) { result.region = region; break; }
+        }
+        const candidates = trusted.filter(line => {
+          const text = line.text;
+          const compactText = text.replace(/\s+/g, "");
+          if (line.confidence < 70 || text.length < 3 || text.length > 60) return false;
+          if (/^\d[\d\s.,%°-]*$/.test(text) || /\b\d{2,4}\s?(?:ml|cl|l|%|vol)\b/i.test(text)) return false;
+          if (/\b(?:vintage|alcohol|alc|vol|bottled|estate bottled|product of|imported by)\b|年份|酒精濃度/i.test(text)) return false;
+          if (categoryRules.some(([pattern]) => pattern.test(text) || pattern.test(compactText))) return false;
+          if (/\b(?:19\d{2}|20[0-3]\d)\b/.test(text) && text.replace(/\b(?:19\d{2}|20[0-3]\d)\b/g, "").trim().length < 3) return false;
+          if (regionTerms.some(([pattern]) => (pattern.test(text) || pattern.test(compactText)) && !/\d/.test(text) && text.length < 24 && text.split(/\s+/).length <= 2)) return false;
+          return /[A-Za-z\u3400-\u9fff]/.test(text);
+        }).sort((a,b) => b.confidence - a.confidence);
+        if (candidates.length && overall >= 55) result.name = candidates[0].text;
+        return result;
+      }
+      function fillUnenteredSuggestions(suggestions) {
+        const form = $("wineForm").elements;
+        for (const key of ["name","year","category","region"]) {
+          if (suggestions[key] && !String(form[key].value).trim()) form[key].value = suggestions[key];
+        }
+      }
+      function showForm() {
+        $("photoStep").hidden = true;
+        $("wineForm").hidden = false;
+        $("wineName").focus();
+      }
+      async function recognizeLabel() {
+        if (!photoData) { setOCRStatus("請先拍攝或選擇酒標照片。", "error"); return; }
+        $("runOcr").disabled = true;
+        $("manualEntry").disabled = true;
+        $("ocrResult").hidden = true;
+        $("ocrProgress").hidden = false;
+        $("ocrProgressBar").style.width = "0";
+        setOCRStatus("正在準備本機辨識模型…");
+        try {
+          const worker = await getOCRWorker();
+          const result = await worker.recognize(photoData);
+          const suggestions = parseLabel(result.data || {});
+          fillUnenteredSuggestions(suggestions);
+          const filled = ["name","year","category","region"].filter(key => suggestions[key]);
+          $("ocrResultSummary").textContent = filled.length
+            ? `已預填 ${filled.map(key => ({name:"品名",year:"年份",category:"酒類",region:"產區"}[key])).join("、")}；整體辨識信心約 ${suggestions.confidence}%。請逐項核對，必要時自行修正。`
+            : `辨識信心約 ${suggestions.confidence}%，沒有足夠把握可預填的酒款資料；請參考原始文字自行確認。`;
+          $("ocrText").textContent = suggestions.raw || "未辨識到文字。";
+          $("ocrResult").hidden = false;
+          $("formOcrNote").textContent = "辨識預填僅供參考；請對照照片和原始辨識文字，核對或修正後再儲存。";
+          setOCRStatus(suggestions.raw ? "辨識完成，請確認下方預填欄位和酒標內容。" : "沒有讀到清晰文字，請確認照片清晰並手動輸入。", suggestions.raw ? "success" : "error");
+          showForm();
+        } catch (error) {
+          console.error("酒標本機 OCR 失敗", error);
+          setOCRStatus("無法載入或執行本機 OCR（可能是網路或瀏覽器限制）。照片未上傳；可重新嘗試或改為手動輸入。", "error");
+        } finally {
+          $("runOcr").disabled = !photoData;
+          $("manualEntry").disabled = false;
+          $("ocrProgress").hidden = true;
+        }
+      }
+      function openEditor(wine) {
+        editingId = wine ? wine.id : null;
+        $("wineModalTitle").textContent = wine ? "編輯寄放酒品" : "新增寄放酒品";
+        $("wineModalDesc").textContent = wine ? "可核對或修改所有欄位；酒標辨識結果不會覆蓋已填內容。" : "先拍下酒標，試著讀取酒款資訊，再確認內容。";
+        $("wineForm").reset();
+        const form = $("wineForm").elements;
+        for (const key of ["name","category","year","region","quantity","owner","estimate","onlineEstimate","onlineSource","suggestedPrice","status","notes"]) {
+          if (wine) form[key].value = wine[key] == null ? "" : wine[key];
+        }
+        if (!wine) { form.quantity.value = 1; form.status.value = "selling"; }
+        showPhoto(wine ? wine.photo : "");
+        $("photoStep").hidden = !!wine;
+        $("wineForm").hidden = !wine;
+        $("winePhoto").value = "";
+        $("runOcr").disabled = !photoData;
+        $("ocrProgress").hidden = true;
+        $("ocrProgressBar").style.width = "0";
+        $("ocrResult").hidden = true;
+        $("formOcrNote").textContent = "辨識結果只是預填建議，請核對酒標後再儲存。";
+        setOCRStatus(wine ? "可更新酒標照片；也可直接編輯資料。" : "可拍攝瓶身正面或選擇酒標照片開始。");
+        $("wineOverlay").classList.add("open");
+        if (wine) $("wineName").focus();
+      }
+      function closeModals() { document.querySelectorAll(".overlay").forEach(box => box.classList.remove("open")); }
+      function handleAction(event) {
+        const edit = event.target.closest("[data-edit]"), stock = event.target.closest("[data-stock]");
+        if (edit) openEditor(wines.find(wine => wine.id === edit.dataset.edit));
+        if (stock) {
+          stockId = stock.dataset.stock;
+          const wine = wines.find(item => item.id === stockId);
+          if (!wine) return;
+          $("stockWineName").textContent = `${wine.name}・目前待售 ${wine.quantity} 瓶`;
+          $("stockForm").reset();
+          $("stockOverlay").classList.add("open");
+          $("stockQuantity").focus();
+        }
+      }
+      $("addWine").addEventListener("click", () => {
+        openEditor(null);
+        if ((navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+          $("winePhoto").click();
+        }
+      });
+      $("search").addEventListener("input",render);
+      $("categoryFilter").addEventListener("change",render);
+      $("statusFilter").addEventListener("change",render);
+      $("wineRows").addEventListener("click",handleAction);
+      $("mobileRows").addEventListener("click",handleAction);
+      document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click",closeModals));
+      document.querySelectorAll(".overlay").forEach(box => box.addEventListener("click",event => {if(event.target===box)closeModals();}));
+      document.addEventListener("keydown",event => {if(event.key==="Escape")closeModals();});
+      $("runOcr").addEventListener("click", recognizeLabel);
+      $("manualEntry").addEventListener("click", () => {
+        $("formOcrNote").textContent = photoData
+          ? "尚未執行辨識；可依照片手動輸入，也可返回上一步辨識。"
+          : "尚未選擇照片或執行辨識；請手動確認並輸入酒標資料。";
+        showForm();
+      });
+      $("changePhoto").addEventListener("click", () => {
+        $("photoStep").hidden = false;
+        $("wineForm").hidden = true;
+        $("winePhoto").value = "";
+        setOCRStatus("拍攝或選擇新照片後，可重新辨識；已填欄位會保留。");
+        $("winePhoto").click();
+      });
+      $("removePhoto").addEventListener("click",() => {
+        showPhoto("");
+        $("winePhoto").value = "";
+        $("ocrResult").hidden = true;
+        $("formOcrNote").textContent = "已移除照片；酒品資料仍可手動編輯。";
+      });
+      $("winePhoto").addEventListener("change",event => {
+        const file = event.target.files && event.target.files[0]; if (!file) return;
+        if (!file.type.startsWith("image/")) { toast("請選擇圖片檔案。"); event.target.value=""; return; }
+        const reader = new FileReader();
+        reader.onerror = () => toast("無法讀取這張照片，請重新選擇。");
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => toast("無法處理這張照片，請換一張圖片。");
+          img.onload = () => {
+            const scale = Math.min(1,1000/Math.max(img.width,img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width=Math.max(1,Math.round(img.width*scale)); canvas.height=Math.max(1,Math.round(img.height*scale));
+            canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+            showPhoto(canvas.toDataURL("image/jpeg",0.76));
+            $("runOcr").disabled = false;
+            $("ocrResult").hidden = true;
+            $("ocrProgress").hidden = true;
+            setOCRStatus("照片已就緒。點選「辨識酒標資訊」，或選擇手動輸入。");
+          };
+          img.src=reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      $("wineForm").addEventListener("submit",event => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget), quantity=Number(data.get("quantity"));
+        const prices=["estimate","onlineEstimate","suggestedPrice"].map(key => data.get(key));
+        if (!Number.isInteger(quantity)||quantity<0||prices.some(value => value!==""&&(!Number.isFinite(Number(value))||Number(value)<0))) {
+          toast("數量請輸入 0 或正整數，價格不可小於 0。"); return;
+        }
+        const previous=editingId&&wines.find(wine=>wine.id===editingId);
+        const oldWines=wines;
+        const wine={
+          id:previous?previous.id:`wine-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,
+          name:String(data.get("name")).trim(),category:data.get("category"),year:String(data.get("year")).trim(),
+          region:String(data.get("region")).trim(),quantity,owner:String(data.get("owner")).trim(),
+          estimate:data.get("estimate")===""?"":Number(data.get("estimate")),
+          onlineEstimate:data.get("onlineEstimate")===""?"":Number(data.get("onlineEstimate")),
+          onlineSource:String(data.get("onlineSource")).trim(),
+          suggestedPrice:data.get("suggestedPrice")===""?"":Number(data.get("suggestedPrice")),
+          status:data.get("status"),notes:String(data.get("notes")).trim(),photo:photoData
+        };
+        if(wine.status==="sold")wine.quantity=0;
+        if(previous)wines=wines.map(item=>item.id===previous.id?wine:item);else wines=[wine,...wines];
+        if(!persist()){wines=oldWines;return;}
+        render();closeModals();toast(previous?"酒品資料已更新":"寄放酒品已新增");
+      });
+      $("stockForm").addEventListener("submit",event => {
+        event.preventDefault();
+        const data=new FormData(event.currentTarget),amount=Number(data.get("quantity")),wine=wines.find(item=>item.id===stockId);
+        if(!wine||!Number.isInteger(amount)||amount<1){toast("請輸入有效的瓶數。");return;}
+        if(data.get("action")!=="in"&&amount>wine.quantity){toast(`數量不足，目前待售 ${wine.quantity} 瓶。`);return;}
+        const old={quantity:wine.quantity,status:wine.status};
+        if(data.get("action")==="in"){wine.quantity+=amount;wine.status="selling";}
+        else{wine.quantity-=amount;if(wine.quantity===0)wine.status="sold";}
+        if(!persist()){wine.quantity=old.quantity;wine.status=old.status;return;}
+        render();closeModals();
+        toast(data.get("action")==="in"?`已入庫 ${amount} 瓶`:data.get("action")==="sold"?`已售出 ${amount} 瓶`:`已出庫 ${amount} 瓶`);
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
