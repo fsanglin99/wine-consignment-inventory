@@ -3,829 +3,197 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f6f1">
-  <title>寄酒小帳｜寄放酒品管理</title>
+  <meta name="theme-color" content="#f4f6f2">
+  <meta name="description" content="酒窖離線盤點表，記錄庫存與照片並保存在本機裝置。">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <title>酒窖盤點｜離線記錄</title>
   <style>
-    :root {
-      --ink:#202b25; --muted:#78827b; --line:#e8ebe5; --paper:#fff; --canvas:#f5f6f1;
-      --green:#315d49; --green-soft:#eaf1eb; --gold:#a87636; --red:#af5147;
-      font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
-    }
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--canvas);color:var(--ink)}
-    button,input,select,textarea{font:inherit}
-    button{cursor:pointer}
-    .app{min-height:100vh}
-    .sidebar{position:fixed;inset:0 auto 0 0;width:218px;padding:25px 15px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column}
-    .brand{display:flex;align-items:center;gap:10px;padding:0 10px 33px}
-    .brand-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--green);color:white;font-size:20px}
-    .brand-title{font-size:16px;font-weight:750;letter-spacing:.04em}
-    .brand-caption{font-size:10px;color:var(--muted);letter-spacing:.13em;margin-top:2px}
-    .nav-label{padding:0 11px 9px;color:#9aa19b;font-size:10px;letter-spacing:.12em}
-    .nav-item{padding:11px;border-radius:9px;color:#59665e;font-size:13px;margin-bottom:5px}
-    .nav-item.active{background:var(--green-soft);color:var(--green);font-weight:650}
-    .nav-item .nav-symbol{display:inline-block;width:25px;font-size:16px;vertical-align:-1px}
-    .side-note{margin-top:auto;border-top:1px solid var(--line);padding:15px 10px 0;color:var(--muted);font-size:11px;line-height:1.7}
-    .main{margin-left:218px;padding:32px clamp(18px,4vw,55px) 48px;max-width:1550px}
-    .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:25px}
-    .eyebrow{font-size:11px;color:var(--muted);margin-bottom:7px}
-    h1{font-size:26px;line-height:1.2;margin:0;font-weight:720;letter-spacing:-.025em}
-    .subheading{color:var(--muted);font-size:12px;margin-top:7px}
-    .button{border:1px solid var(--line);background:white;border-radius:9px;padding:9px 13px;color:var(--ink);font-size:12px;font-weight:620}
-    .button:hover{border-color:#b9c9bd}
-    .button.primary{background:var(--green);border-color:var(--green);color:#fff}
-    .button.primary:hover{background:#284d3b}
-    .button .plus{font-size:16px;margin-right:4px}
-    .summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:23px}
-    .metric{background:white;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-    .metric-label{font-size:11px;color:var(--muted)}
-    .metric-value{font-size:24px;font-weight:720;margin-top:9px;letter-spacing:-.03em}
-    .metric-caption{font-size:10px;color:var(--muted);margin-top:5px}
-    .inventory{background:white;border:1px solid var(--line);border-radius:13px;overflow:hidden}
-    .inventory-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;padding:19px 20px 15px}
-    .section-title{font-size:15px;font-weight:700}
-    .section-subtitle{font-size:11px;color:var(--muted);margin-top:4px}
-    .filters{display:flex;gap:8px}
-    .search{position:relative}
-    .search:before{content:"⌕";position:absolute;left:10px;top:7px;color:#869088;font-size:17px}
-    .search input,.filters select{height:34px;background:#fff;border:1px solid var(--line);border-radius:8px;outline:0;color:var(--ink);font-size:11px}
-    .search input{width:205px;padding:0 10px 0 29px}
-    .filters select{padding:0 24px 0 9px}
-    .search input:focus,.filters select:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:#89a491;box-shadow:0 0 0 3px #315d4915}
-    .desktop-list{overflow-x:auto}
-    table{width:100%;border-collapse:collapse;text-align:left}
-    thead{background:#fafbf8}
-    th{padding:10px 11px;color:#858e88;font-size:9px;font-weight:650;letter-spacing:.08em;white-space:nowrap}
-    td{padding:12px 11px;border-top:1px solid #eff1ec;font-size:11px;white-space:nowrap}
-    th:first-child,td:first-child{padding-left:19px}
-    th:last-child,td:last-child{padding-right:17px}
-    .product{display:flex;align-items:center;gap:10px;min-width:178px;white-space:normal}
-    .thumb{width:43px;height:46px;flex:none;border-radius:8px;background:#f2f1eb;display:grid;place-items:center;overflow:hidden;font-size:20px;color:#8d967f}
-    .thumb img{width:100%;height:100%;object-fit:cover}
-    .product-name{font-size:12px;font-weight:650;line-height:1.4}
-    .product-sub{font-size:10px;color:var(--muted);margin-top:3px}
-    .price{font-variant-numeric:tabular-nums;font-weight:600}
-    .badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf4ef;color:#426d52;font-size:9px;font-weight:650}
-    .badge.sold{background:#f1f1ee;color:#797e78}
-    .row-actions{display:flex;justify-content:flex-end;gap:5px}
-    .icon-btn{border:1px solid transparent;background:transparent;border-radius:7px;color:#778279;padding:5px 7px;font-size:12px}
-    .icon-btn:hover{border-color:var(--line);background:#f8f9f6;color:var(--green)}
-    .mobile-list{display:none}
-    .empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:12px}
-    .inventory-foot{border-top:1px solid var(--line);padding:11px 19px;color:var(--muted);font-size:10px;display:flex;justify-content:space-between;gap:8px}
-    .overlay{position:fixed;inset:0;z-index:5;background:#1d29239c;display:none;align-items:center;justify-content:center;padding:14px}
-    .overlay.open{display:flex}
-    .modal{width:min(100%,560px);max-height:94vh;overflow:auto;background:#fff;border-radius:15px;box-shadow:0 24px 80px #0003}
-    .modal-head{position:sticky;top:0;z-index:1;background:#fff;display:flex;justify-content:space-between;align-items:flex-start;padding:18px 20px 14px;border-bottom:1px solid var(--line)}
-    .modal-title{font-size:17px;font-weight:720}
-    .modal-desc{color:var(--muted);font-size:10px;margin-top:5px;line-height:1.5}
-    .close{border:0;background:transparent;color:#7a847e;font-size:21px;padding:0 0 0 12px}
-    .form{padding:16px 20px 19px}
-    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    .field{display:flex;flex-direction:column;gap:5px;min-width:0}
-    .field.full{grid-column:1/-1}
-    .field label{color:#657168;font-size:10px;font-weight:620}
-    .field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:8px;outline:none;padding:0 10px;color:var(--ink);font-size:12px;background:#fff}
-    .field input,.field select{height:37px}
-    .field textarea{resize:vertical;min-height:60px;padding-top:9px}
-    .field input::placeholder,.field textarea::placeholder{color:#abb2ac}
-    .field-hint{color:#929b94;font-size:9px;line-height:1.45}
-    .photo-picker{display:flex;gap:12px;align-items:center}
-    .photo-preview{width:69px;height:69px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:#f3f3ed;color:#8a948b;font-size:22px}
-    .photo-preview img{width:100%;height:100%;object-fit:cover}
-    .photo-control{min-width:0}
-    .photo-control input{height:auto!important;padding:6px!important;font-size:10px!important}
-    .photo-control .field-hint{margin-top:5px}
-    .photo-step{padding:18px 20px 20px}
-    .photo-step-title{font-size:13px;font-weight:700;margin-bottom:5px}
-    .privacy-note,.ocr-status{font-size:10px;color:var(--muted);line-height:1.6}
-    .privacy-note{padding:10px 11px;background:#f5f7f3;border-radius:8px;margin:10px 0 14px}
-    .capture-guide{margin-bottom:13px;padding:11px 12px;border:1px solid #e5eae3;border-radius:9px;background:#fbfcf9}
-    .capture-guide-title{font-size:10px;font-weight:700;margin-bottom:5px}
-    .capture-guide-list{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:0;padding:0;list-style:none;color:#657168;font-size:9px;line-height:1.5}
-    .capture-guide-list li::before{content:"•";color:var(--green);font-weight:700;margin-right:5px}
-    .focus-note{font-size:9px;color:#8b6850;line-height:1.5;margin-top:6px}
-    .photo-stage{display:flex;gap:14px;align-items:center}
-    .photo-stage .photo-preview{width:104px;height:128px;border:1px dashed #d9dfd8}
-    .photo-stage .photo-preview img{object-fit:contain}
-    .photo-stage-actions{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-    .photo-stage-actions input{max-width:100%;font-size:11px}
-    .ocr-status{min-height:18px;margin-top:10px}
-    .ocr-status.error{color:var(--red)}
-    .ocr-status.success{color:var(--green)}
-    .ocr-progress{height:4px;background:#edf0eb;border-radius:4px;overflow:hidden;margin-top:7px}
-    .ocr-progress span{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
-    .ocr-result{border:1px solid var(--line);border-radius:8px;padding:10px 11px;margin-top:10px;font-size:10px}
-    .ocr-result strong{font-size:11px}
-    .ocr-result details{margin-top:8px}
-    .ocr-result summary{cursor:pointer;color:var(--green)}
-    .ocr-result pre{max-height:110px;overflow:auto;white-space:pre-wrap;word-break:break-word;color:#5e6961;font:inherit;font-size:10px;line-height:1.55;margin:7px 0 0}
-    .ocr-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-    .ocr-confidence{display:block;font-weight:400;color:var(--muted);margin-top:4px}
-    .ocr-methods{font-weight:400;color:var(--muted);margin-top:5px}
-    .form-photo{display:flex;align-items:center;gap:10px}
-    .form-photo-preview{width:46px;height:52px;display:grid;place-items:center;overflow:hidden;border-radius:8px;background:#f3f3ed;color:#8a948b;font-size:18px;flex:none}
-    .form-photo-preview img{width:100%;height:100%;object-fit:cover}
-    .form-photo-actions{display:flex;gap:5px;flex-wrap:wrap}
-    .form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
-    .toast{position:fixed;right:20px;bottom:20px;z-index:9;padding:11px 15px;border-radius:10px;background:#203a2d;color:white;font-size:12px;box-shadow:0 8px 30px #0002;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;max-width:calc(100vw - 40px)}
-    .toast.show{opacity:1;transform:translateY(0)}
-    [hidden]{display:none!important}
-    @media(max-width:1050px){.sidebar{width:180px}.main{margin-left:180px;padding-left:22px;padding-right:22px}.inventory-head{align-items:flex-start;flex-direction:column}.filters{width:100%}.search{flex:1}.search input{width:100%}}
-    @media(max-width:700px){
-      .sidebar{position:static;width:auto;height:58px;flex-direction:row;align-items:center;padding:7px 14px;border-right:0;border-bottom:1px solid var(--line)}
-      .brand{padding:0}.brand-icon{width:34px;height:34px}.brand-title{font-size:15px}.nav-label,.nav-item,.side-note{display:none}
-      .main{margin:0;padding:21px 13px calc(28px + env(safe-area-inset-bottom))}
-      .topbar{align-items:center;margin-bottom:17px}h1{font-size:22px}.eyebrow{font-size:10px}.subheading{font-size:10px;max-width:230px}
-      .topbar .button{padding:9px 10px;white-space:nowrap;font-size:11px}
-      .summary{gap:7px;margin-bottom:15px}.metric{padding:12px 11px;border-radius:10px}.metric-value{font-size:19px;margin-top:7px}.metric-label{font-size:9px}.metric-caption{font-size:8px}
-      .inventory-head{padding:15px 13px 12px}.filters{display:grid;grid-template-columns:1fr 1fr}.search{grid-column:1/-1}.search input{height:38px}.filters select{height:36px}
-      .desktop-list{display:none}.mobile-list{display:block}
-      .wine-card{padding:13px;border-top:1px solid #eff1ec}
-      .card-main{display:flex;gap:11px;align-items:flex-start}
-      .card-photo{width:62px;height:70px;flex:none;border-radius:9px;overflow:hidden;background:#f3f3ed;display:grid;place-items:center;color:#8a948b;font-size:23px}
-      .card-photo img{width:100%;height:100%;object-fit:cover}
-      .card-info{flex:1;min-width:0}
-      .card-name-row{display:flex;justify-content:space-between;align-items:flex-start;gap:7px}
-      .card-name{font-size:13px;font-weight:700;line-height:1.4}
-      .card-sub{font-size:10px;color:var(--muted);margin-top:4px}
-      .card-price{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:12px;padding:9px 0;border-top:1px solid #f0f1ed;border-bottom:1px solid #f0f1ed}
-      .price-label{color:var(--muted);font-size:8px;white-space:nowrap}.price-value{font-size:10px;font-weight:650;margin-top:3px;white-space:nowrap}
-      .card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
-      .card-owner{font-size:9px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .card-actions{display:flex;gap:5px;flex:none}.card-actions .button{padding:7px 8px;font-size:9px}
-      .inventory-foot{padding:10px 13px;font-size:9px}.modal{max-height:calc(100dvh - 18px);border-radius:14px}.modal-head{padding:15px 15px 12px}.form{padding:13px 15px 16px}.form-grid{gap:10px}.field label{font-size:9px}.field input,.field select{height:39px}
-      .photo-step{padding:13px 14px 16px}.capture-guide-list{grid-template-columns:1fr}.photo-stage{align-items:flex-start;flex-direction:column}.photo-stage .photo-preview{width:100%;height:clamp(150px,33vh,245px)}.photo-stage-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px}.photo-stage-actions input{grid-column:1/-1;width:100%}.photo-stage-actions button{width:100%;min-height:40px}
-      .toast{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
-    }
-    @media(max-width:360px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.subheading{display:none}.card-price{gap:3px}.price-value{font-size:9px}}
+    :root{font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#26352c;background:#f4f6f2;--green:#315d49;--muted:#738078;--line:#e1e8e2;--paper:#fff}
+    *{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}
+    .shell{max-width:820px;margin:auto;padding:0 15px 35px}.top{padding:21px 0 14px}.brand{font-size:12px;color:var(--green);font-weight:750;letter-spacing:.08em}.top h1{font-size:25px;margin:5px 0}.top p{font-size:12px;color:var(--muted);margin:0}
+    .tabs{display:flex;gap:7px;border-bottom:1px solid var(--line);margin:8px -15px 17px;padding:0 15px}.tab{padding:11px 15px;border:0;background:none;color:var(--muted);font-size:13px;border-bottom:2px solid transparent}.tab.active{color:var(--green);font-weight:700;border-color:var(--green)}
+    .panel{display:none}.panel.active{display:block}.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:17px;margin:0 0 12px;box-shadow:0 2px 10px #26392d08}.card h2{font-size:15px;margin:0 0 13px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:650}.field input,.field select,.field textarea,.search{min-height:43px;border:1px solid #d7e0d8;border-radius:9px;padding:9px 11px;background:#fff;color:#26352c;width:100%;outline:0}.field textarea{min-height:92px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus,.search:focus{border-color:#6b9279;box-shadow:0 0 0 3px #315d4918}
+    .hint,.privacy{font-size:11px;color:var(--muted);line-height:1.55}.privacy{background:#f4f7f3;border-radius:9px;padding:11px;margin:0 0 13px}.voice-row{display:flex;gap:8px;align-items:center}.voice-row textarea{flex:1;min-width:0}.voice-button{min-width:44px;height:44px;border:1px solid #c9d6cc;border-radius:9px;background:#fff;color:var(--green);font-size:19px}.voice-button.listening{background:#fff0ee;border-color:#c5685d;color:#a43e34}.voice-note{font-size:10px;line-height:1.5;color:var(--muted);margin:2px 0 0}
+    .photos{display:flex;gap:8px;flex-wrap:wrap}.photo{width:76px;height:76px;position:relative;border-radius:9px;overflow:hidden;background:#f1f3ef;border:1px solid var(--line)}.photo img{width:100%;height:100%;object-fit:cover}.photo button{position:absolute;top:3px;right:3px;border:0;border-radius:50%;background:#18251dcc;color:white;width:24px;height:24px}.photo-add{width:76px;height:76px;display:grid;place-items:center;border:1px dashed #99afa0;border-radius:9px;color:var(--green);font-size:25px;background:#f7faf7}
+    .actions{display:flex;gap:9px;margin-top:15px}.btn{border:1px solid var(--line);border-radius:9px;background:#fff;color:#314037;padding:10px 14px;font-size:12px;font-weight:650}.btn.primary{background:var(--green);border-color:var(--green);color:white}.btn.danger{color:#a53c35}.btn:disabled{opacity:.55;cursor:wait}
+    .records-head{display:flex;gap:9px;align-items:center;margin-bottom:11px}.records-head .search{flex:1}.records-head .btn{white-space:nowrap}.record{display:grid;grid-template-columns:72px 1fr;gap:11px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px;margin:9px 0}.cover{width:72px;height:72px;border-radius:9px;overflow:hidden;background:#f1f3ef;display:grid;place-items:center;color:#708076;font-size:11px}.cover img{width:100%;height:100%;object-fit:cover}.rec-main{min-width:0}.rec-title{display:flex;justify-content:space-between;gap:8px;align-items:start}.rec-title strong{font-size:14px;overflow-wrap:anywhere}.rec-meta{font-size:11px;color:var(--muted);line-height:1.6;margin-top:4px;white-space:pre-line;overflow-wrap:anywhere}.rec-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.rec-actions .btn{padding:6px 9px;font-size:11px}.status{font-size:10px;color:var(--green);padding:4px 8px;border-radius:20px;background:#edf4ee;white-space:nowrap}.empty{text-align:center;padding:30px 10px;color:var(--muted);font-size:13px}.offline{font-size:10px;color:var(--muted);margin-left:auto}.warning{color:#87431f;background:#fff2e5;border-radius:8px;padding:10px;font-size:12px;line-height:1.55;margin:0 0 12px}
+    .toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,12px);background:#203a2d;color:white;padding:11px 15px;border-radius:10px;font-size:12px;opacity:0;transition:.2s;pointer-events:none;max-width:90vw;z-index:5}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .overlay{position:fixed;inset:0;background:#17221c99;display:none;align-items:center;justify-content:center;padding:14px;z-index:4}.overlay.open{display:flex}.dialog{width:min(100%,560px);max-height:92dvh;overflow:auto;background:#fff;border-radius:14px;padding:18px}.dialog-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.dialog-top h2{font-size:17px;margin:0}.close{border:0;background:none;font-size:24px;color:var(--muted)}.detail-photos{display:flex;gap:9px;overflow:auto;margin:12px 0}.detail-photos img{width:140px;height:140px;object-fit:cover;border-radius:10px;background:#f1f3ef}.detail-lines{font-size:13px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
+    [hidden]{display:none!important}@media(max-width:520px){.shell{padding:0 12px 25px}.top{padding-top:17px}.top h1{font-size:22px}.card{padding:14px}.grid{gap:10px}.records-head{flex-wrap:wrap}.records-head .search{flex-basis:100%}.records-head .btn{flex:1}.record{grid-template-columns:62px 1fr;padding:10px;gap:9px}.cover{width:62px;height:62px}}
   </style>
 </head>
 <body>
-  <div class="app">
-    <aside class="sidebar">
-      <div class="brand"><div class="brand-icon" aria-hidden="true">♜</div><div><div class="brand-title">寄酒小帳</div><div class="brand-caption">CELLAR SALE NOTES</div></div></div>
-      <div class="nav-label">寄售管理</div><div class="nav-item active"><span class="nav-symbol">▦</span>寄放酒品</div>
-      <div class="side-note">整理朋友寄放的酒品<br>估價與待售數量一目了然</div>
-    </aside>
-    <main class="main">
-      <header class="topbar">
-        <div><div class="eyebrow">寄售管理　/　酒品清單</div><h1>朋友寄放的酒</h1><div class="subheading">登記酒況、估價與建議售價，方便整理出清</div></div>
-        <button class="button primary" id="addWine"><span class="plus">＋</span>新增酒品</button>
-      </header>
-      <section class="summary" aria-label="庫存摘要">
-        <div class="metric"><div class="metric-label">酒品項目</div><div class="metric-value" id="statKinds">0</div><div class="metric-caption">已登記的酒款</div></div>
-        <div class="metric"><div class="metric-label">待售瓶數</div><div class="metric-value" id="statBottles">0</div><div class="metric-caption">目前可售數量</div></div>
-        <div class="metric"><div class="metric-label">建議售價總額</div><div class="metric-value" id="statValue">NT$ 0</div><div class="metric-caption">按建議售價 × 待售瓶數估算</div></div>
-      </section>
-      <section class="inventory">
-        <div class="inventory-head">
-          <div><div class="section-title">酒品清單</div><div class="section-subtitle">網路估價可手動記錄金額及查價來源；不會自動抓取網路價格。</div></div>
-          <div class="filters">
-            <label class="search"><input id="search" type="search" placeholder="搜尋酒名、寄放人或產區" aria-label="搜尋酒品"></label>
-            <select id="categoryFilter" aria-label="依酒類篩選"><option value="">所有酒類</option></select>
-            <select id="statusFilter" aria-label="依售出狀態篩選"><option value="">全部狀態</option><option value="selling">待售中</option><option value="sold">已售完</option></select>
-          </div>
-        </div>
-        <div class="desktop-list"><table><thead><tr><th>酒品／照片</th><th>年份・產區</th><th>數量</th><th>估價</th><th>網路估價</th><th>建議售價</th><th>寄放人</th><th>狀態</th><th></th></tr></thead><tbody id="wineRows"></tbody></table></div>
-        <div class="mobile-list" id="mobileRows"></div>
-        <div class="empty" id="empty" hidden></div>
-        <div class="inventory-foot"><span id="rowCount">共 0 筆</span><span>資料僅儲存在這台裝置的瀏覽器</span></div>
-      </section>
-    </main>
-  </div>
-
-  <div class="overlay" id="wineOverlay" role="dialog" aria-modal="true" aria-labelledby="wineModalTitle">
-    <div class="modal">
-      <div class="modal-head"><div><div class="modal-title" id="wineModalTitle">新增寄放酒品</div><div class="modal-desc" id="wineModalDesc">先拍下酒標，試著讀取酒款資訊，再確認內容。</div></div><button class="close" data-close aria-label="關閉">×</button></div>
-      <section class="photo-step" id="photoStep">
-        <div class="photo-step-title">第 1 步・拍攝正面酒標</div>
-        <div class="privacy-note">照片留在這台裝置並由瀏覽器本機辨識，不會上傳照片或辨識文字。會比較原圖、灰階增強與安全裁切版本，首次需連網下載 OCR 程式／中英文模型；不做自動旋轉或去反光，無法載入模型仍可手動輸入。</div>
-        <div class="capture-guide">
-          <div class="capture-guide-title">拍清楚一點，辨識會更有機會成功</div>
-          <ul class="capture-guide-list"><li>正面酒標朝向鏡頭</li><li>讓酒標填滿取景範圍</li><li>光線均勻，避開閃光反光</li><li>點一下酒標文字對焦，再穩住手機</li></ul>
-          <div class="focus-note">相機對焦由 iPhone 與瀏覽器控制；若畫面模糊，請重新點按酒標、移動到較亮處後重拍。</div>
-        </div>
-        <div class="photo-stage">
-          <div class="photo-preview" id="photoPreview">📷</div>
-          <div class="photo-stage-actions">
-            <input id="winePhoto" type="file" accept="image/*" capture="environment" aria-label="拍攝或選擇酒標照片">
-            <button class="button primary" id="runOcr" type="button" disabled>辨識酒標資訊</button>
-            <button class="button small" id="manualEntry" type="button">略過辨識，手動輸入</button>
-          </div>
-        </div>
-        <div class="ocr-status" id="ocrStatus" role="status" aria-live="polite">可拍攝瓶身正面或選擇酒標照片開始。</div>
-        <div class="ocr-progress" id="ocrProgress" hidden><span id="ocrProgressBar"></span></div>
-      </section>
-      <form class="form" id="wineForm" hidden>
-        <div class="ocr-result" id="ocrResult" hidden><strong id="ocrResultSummary"></strong><span class="ocr-confidence" id="ocrConfidence"></span><div class="ocr-methods" id="ocrMethods"></div><details open><summary>確認原始文字與辨識信心</summary><pre id="ocrText"></pre></details><div class="ocr-actions"><button class="button small" type="button" id="ocrRetry">重試辨識</button><button class="button small" type="button" id="ocrRetake">重拍／更換酒標</button></div></div>
-        <div class="form-grid">
-          <div class="field full"><label>酒標照片</label><div class="form-photo"><div class="form-photo-preview" id="formPhotoPreview">📷</div><div><div class="form-photo-actions"><button class="button small" type="button" id="changePhoto">重新拍攝／更換照片</button><button class="button small" type="button" id="removePhoto">移除照片</button></div><div class="field-hint" id="formOcrNote">辨識結果只是預填建議，請核對酒標後再儲存。</div></div></div></div>
-          <div class="field full"><label for="wineName">品名 *</label><input id="wineName" name="name" required maxlength="80" placeholder="例如：山崎 12 年"></div>
-          <div class="field"><label for="wineCategory">酒類</label><select id="wineCategory" name="category"><option value="">未分類</option><option>紅酒</option><option>白酒</option><option>威士忌</option><option>清酒</option><option>香檳</option><option>白蘭地</option><option>其他</option></select></div>
-          <div class="field"><label for="wineYear">年份</label><input id="wineYear" name="year" inputmode="numeric" maxlength="12" placeholder="年份／無年份"></div>
-          <div class="field full"><label for="wineRegion">產區（選填）</label><input id="wineRegion" name="region" maxlength="70" placeholder="例如：日本・山崎"></div>
-          <div class="field"><label for="wineQty">數量（瓶）*</label><input id="wineQty" name="quantity" type="number" min="0" step="1" value="1" required></div>
-          <div class="field"><label for="wineOwner">寄放人</label><input id="wineOwner" name="owner" maxlength="50" placeholder="朋友姓名"></div>
-          <div class="field"><label for="wineEstimate">估價（每瓶）</label><input id="wineEstimate" name="estimate" type="number" min="0" step="1" inputmode="numeric" placeholder="NT$"></div>
-          <div class="field"><label for="wineOnline">網路估價（每瓶）</label><input id="wineOnline" name="onlineEstimate" type="number" min="0" step="1" inputmode="numeric" placeholder="NT$"></div>
-          <div class="field full"><label for="wineSource">網路估價來源／日期</label><input id="wineSource" name="onlineSource" maxlength="100" placeholder="手動輸入，例如：酒商網站，2026/12/30"><div class="field-hint">此原型不會自動連網查價，請自行比價後填入。</div></div>
-          <div class="field"><label for="wineSuggested">建議售價（每瓶）</label><input id="wineSuggested" name="suggestedPrice" type="number" min="0" step="1" inputmode="numeric" placeholder="NT$"></div>
-          <div class="field"><label for="wineStatus">售出狀態</label><select id="wineStatus" name="status"><option value="selling">待售中</option><option value="sold">已售完</option></select></div>
-          <div class="field full"><label for="wineNotes">備註</label><textarea id="wineNotes" name="notes" maxlength="500" placeholder="保存狀況、包裝、取貨方式等"></textarea></div>
-        </div>
-        <div class="form-actions"><button class="button" type="button" data-close>取消</button><button class="button primary" type="submit">儲存酒品</button></div>
+  <main class="shell">
+    <header class="top"><div class="brand">酒窖・本機盤點</div><h1>酒窖盤點</h1><p>拍照記錄、離線可用，資料只保存在這台裝置。</p></header>
+    <nav class="tabs" aria-label="功能分頁"><button class="tab active" data-tab="entry">新增記錄</button><button class="tab" data-tab="list">盤點清單</button><span class="offline" id="connectionStatus">檢查連線中</span></nav>
+    <div id="migrationWarning" class="warning" hidden></div>
+    <section id="entryPanel" class="panel active">
+      <form id="entryForm" novalidate>
+        <div id="formError" class="warning" role="alert" hidden></div>
+        <div class="card"><h2 id="formHeading">新增盤點記錄</h2><div class="grid">
+          <div class="field full"><label for="completedAt">完成時間</label><input id="completedAt" name="completedAt" type="datetime-local" required></div>
+          <div class="field full"><label>記錄序號</label><div id="serialPreview" class="hint">儲存時自動編號：日期＋三位每日流水號</div></div>
+          <div class="field"><label for="quantity">數量</label><input id="quantity" name="quantity" type="number" min="1" step="1" value="1" required></div>
+          <div class="field"><label for="unit">單位</label><select id="unit" name="unit"><option value="箱">箱</option><option value="瓶">瓶</option></select></div>
+          <div class="field" id="bottlesField"><label for="bottlesPerCase">每箱幾瓶</label><input id="bottlesPerCase" name="bottlesPerCase" type="number" min="1" step="1" inputmode="numeric" placeholder="選填"></div>
+          <div class="field full"><label for="description">特別描述</label><div class="voice-row"><textarea id="description" name="description" lang="zh-TW" inputmode="text" autocapitalize="sentences" spellcheck="true" maxlength="2000" placeholder="可使用手機鍵盤的中文聽寫輸入"></textarea><button type="button" class="voice-button" id="voiceButton" aria-label="使用中文語音輸入" title="網站中文語音輸入">🎙</button></div><p class="voice-note" id="voiceNote">可用手機鍵盤內建聽寫；離線能力依裝置與語言設定而異。網站麥克風辨識可能需要網路，且可能將語音傳送至瀏覽器服務；啟用前會再次確認。本網站不錄音或保存音訊。</p></div>
+        </div></div>
+        <div class="card"><h2>相片</h2><p class="privacy">照片與記錄只保存在瀏覽器的本機資料庫，不會上傳。首次開啟本站後，可離線新增、查看和匯出。</p><div class="photos" id="photoPreviews"></div><label class="photo-add" for="photoInput" aria-label="拍照或選擇相片">＋</label><input id="photoInput" type="file" accept="image/*" capture="environment" multiple hidden><p class="hint">可拍照或選取多張圖片；原始相片保存在本機。</p></div>
+        <div class="actions"><button class="btn" type="button" id="cancelEdit" hidden>取消編輯</button><button class="btn primary" type="submit" id="saveButton">確認新增</button></div>
       </form>
-    </div>
-  </div>
-
-  <div class="overlay" id="stockOverlay" role="dialog" aria-modal="true" aria-labelledby="stockModalTitle">
-    <div class="modal" style="max-width:410px">
-      <div class="modal-head"><div><div class="modal-title" id="stockModalTitle">登記庫存異動</div><div class="modal-desc" id="stockWineName"></div></div><button class="close" data-close aria-label="關閉">×</button></div>
-      <form class="form" id="stockForm">
-        <div class="form-grid"><div class="field"><label for="stockAction">異動類型</label><select id="stockAction" name="action"><option value="in">入庫</option><option value="out">出庫</option><option value="sold">售出</option></select></div><div class="field"><label for="stockQuantity">瓶數</label><input id="stockQuantity" name="quantity" type="number" min="1" step="1" value="1" required></div></div>
-        <div class="form-actions"><button class="button" type="button" data-close>取消</button><button class="button primary" type="submit">確認異動</button></div>
-      </form>
-    </div>
-  </div>
+    </section>
+    <section id="listPanel" class="panel"><div class="records-head"><input class="search" id="search" type="search" placeholder="搜尋序號、描述、單位或時間" aria-label="搜尋盤點記錄"><button class="btn" id="exportButton" type="button">匯出 Excel 報表</button></div><div id="recordList"></div></section>
+  </main>
+  <div class="overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="dialog"><div class="dialog-top"><h2 id="detailTitle">記錄內容</h2><button class="close" id="closeDetail" aria-label="關閉">×</button></div><div id="detailBody"></div></div></div>
+  <div class="overlay" id="reviewOverlay" role="dialog" aria-modal="true" aria-labelledby="reviewTitle"><div class="dialog"><div class="dialog-top"><h2 id="reviewTitle">確認盤點內容</h2></div><div id="reviewContent" class="detail-lines"></div><div class="actions"><button class="btn" type="button" id="reviewCancel">返回修改</button><button class="btn primary" type="button" id="reviewConfirm">確認儲存</button></div></div></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
   <script>
-    (() => {
-      const STORAGE_KEY = "consignment-wine-ledger-v1";
-      const $ = id => document.getElementById(id);
-      let wines = load();
-      let editingId = null, stockId = null, photoData = "", ocrWorkerPromise = null, ocrPassLabel = "";
-      let lastOCRSuggestions = {};
-      let toastTimer;
-      function load() {
-        try {
-          const data = localStorage.getItem(STORAGE_KEY);
-          if (data === null) return [];
-          const parsed = JSON.parse(data);
-          if (!Array.isArray(parsed)) throw new Error("資料格式錯誤");
-          return parsed;
-        } catch (error) {
-          console.error("讀取酒品資料失敗", error);
-          return [];
-        }
-      }
-      function persist() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(wines)); return true; }
-        catch (error) { console.error("儲存酒品資料失敗", error); toast("儲存失敗，可能是照片佔用空間過多。請移除部分照片後再試。"); return false; }
-      }
-      function esc(value) {
-        return String(value == null ? "" : value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
-      }
-      const money = value => value === "" || value == null || !Number.isFinite(Number(value)) ? "—" : `NT$ ${Number(value).toLocaleString("zh-TW")}`;
-      function imageMarkup(photo, cssClass) {
-        return `<div class="${cssClass}">${photo ? `<img src="${esc(photo)}" alt="酒品照片">` : "🍷"}</div>`;
-      }
-      function toast(message) {
-        const box = $("toast"); box.textContent = message; box.classList.add("show");
-        clearTimeout(toastTimer); toastTimer = setTimeout(() => box.classList.remove("show"), 2700);
-      }
-      function render() {
-        const query = $("search").value.trim().toLocaleLowerCase();
-        const category = $("categoryFilter").value, status = $("statusFilter").value;
-        const matches = wines.filter(wine => {
-          const searchable = [wine.name,wine.category,wine.year,wine.region,wine.owner,wine.notes].join(" ").toLocaleLowerCase();
-          return (!query || searchable.includes(query)) && (!category || wine.category === category) && (!status || wine.status === status);
-        });
-        $("wineRows").innerHTML = matches.map(wine => `<tr>
-          <td><div class="product">${imageMarkup(wine.photo,"thumb")}<div><div class="product-name">${esc(wine.name)}</div><div class="product-sub">${esc(wine.category || "未分類")}</div></div></div></td>
-          <td>${esc(wine.year || "—")}<br><span class="product-sub">${esc(wine.region || "—")}</span></td>
-          <td>${Number(wine.quantity)} 瓶</td><td class="price">${money(wine.estimate)}</td><td class="price">${money(wine.onlineEstimate)}</td>
-          <td class="price">${money(wine.suggestedPrice)}</td><td>${esc(wine.owner || "—")}</td>
-          <td><span class="badge ${wine.status === "sold" ? "sold" : ""}">${wine.status === "sold" ? "已售完" : "待售中"}</span></td>
-          <td><div class="row-actions"><button class="icon-btn" data-stock="${esc(wine.id)}" title="庫存異動" aria-label="異動 ${esc(wine.name)} 數量">↕</button><button class="icon-btn" data-edit="${esc(wine.id)}" title="編輯" aria-label="編輯 ${esc(wine.name)}">✎</button></div></td>
-        </tr>`).join("");
-        $("mobileRows").innerHTML = matches.map(wine => `<article class="wine-card">
-          <div class="card-main">${imageMarkup(wine.photo,"card-photo")}<div class="card-info">
-            <div class="card-name-row"><div class="card-name">${esc(wine.name)}</div><span class="badge ${wine.status === "sold" ? "sold" : ""}">${wine.status === "sold" ? "已售完" : "待售中"}</span></div>
-            <div class="card-sub">${esc(wine.category || "未分類")}・${esc(wine.year || "年份未填")}・${esc(wine.region || "產區未填")}</div>
-            <div class="card-sub">待售 ${Number(wine.quantity)} 瓶　${wine.owner ? `・寄放人 ${esc(wine.owner)}` : ""}</div>
-          </div></div>
-          <div class="card-price"><div><div class="price-label">估價／瓶</div><div class="price-value">${money(wine.estimate)}</div></div><div><div class="price-label">網路估價／瓶</div><div class="price-value">${money(wine.onlineEstimate)}</div></div><div><div class="price-label">建議售價／瓶</div><div class="price-value">${money(wine.suggestedPrice)}</div></div></div>
-          <div class="card-bottom"><div class="card-owner">${wine.onlineSource ? `網路來源：${esc(wine.onlineSource)}` : (wine.notes ? esc(wine.notes) : "尚無備註")}</div><div class="card-actions"><button class="button" data-stock="${esc(wine.id)}">庫存異動</button><button class="button" data-edit="${esc(wine.id)}">編輯</button></div></div>
-        </article>`).join("");
-        $("empty").textContent = wines.length === 0
-          ? "目前還沒有酒品，點選「新增酒品」開始建立寄放清單。"
-          : "沒有符合條件的酒品，試試其他搜尋條件。";
-        $("empty").hidden = matches.length > 0;
-        $("rowCount").textContent = `顯示 ${matches.length} 筆／共 ${wines.length} 筆`;
-        $("statKinds").textContent = wines.length;
-        $("statBottles").textContent = wines.reduce((sum,wine) => sum + (wine.status === "sold" ? 0 : Number(wine.quantity || 0)),0);
-        $("statValue").textContent = money(wines.reduce((sum,wine) => sum + (wine.status === "sold" ? 0 : Number(wine.suggestedPrice || 0) * Number(wine.quantity || 0)),0));
-        const categories = [...new Set(wines.map(wine => wine.category).filter(Boolean))].sort((a,b) => a.localeCompare(b,"zh-Hant"));
-        const filter = $("categoryFilter"), selected = filter.value;
-        filter.innerHTML = '<option value="">所有酒類</option>' + categories.map(item => `<option value="${esc(item)}">${esc(item)}</option>`).join("");
-        filter.value = categories.includes(selected) ? selected : "";
-      }
-      function showPhoto(data) {
-        photoData = data || "";
-        $("photoPreview").innerHTML = photoData ? `<img src="${esc(photoData)}" alt="酒品照片預覽">` : "🍷";
-        $("formPhotoPreview").innerHTML = photoData ? `<img src="${esc(photoData)}" alt="已選酒標照片">` : "📷";
-        $("removePhoto").disabled = !photoData;
-      }
-      function setOCRStatus(message, kind) {
-        const status = $("ocrStatus");
-        status.textContent = message;
-        status.className = `ocr-status${kind ? ` ${kind}` : ""}`;
-      }
-      function loadPhotoImage(source) {
-        return new Promise((resolve, reject) => {
-          const image = new Image();
-          image.onload = () => resolve(image);
-          image.onerror = () => reject(new Error("無法讀取酒標照片"));
-          image.src = source;
-        });
-      }
-      function imageCanvas(image, maxDimension) {
-        const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-        canvas.getContext("2d", {willReadFrequently:true}).drawImage(image, 0, 0, canvas.width, canvas.height);
-        return canvas;
-      }
-      function trimLightMargins(canvas) {
-        const context = canvas.getContext("2d", {willReadFrequently:true});
-        const {width,height} = canvas;
-        const pixels = context.getImageData(0, 0, width, height).data;
-        const rowLimit = Math.max(2, Math.floor(width * 0.004));
-        const columnLimit = Math.max(2, Math.floor(height * 0.004));
-        const hasInk = (index) => {
-          const luminance = pixels[index] * 0.299 + pixels[index + 1] * 0.587 + pixels[index + 2] * 0.114;
-          return pixels[index + 3] > 16 && luminance < 238;
-        };
-        let top = 0, bottom = height - 1, left = 0, right = width - 1;
-        function rowHasInk(y) {
-          let count = 0, stride = Math.max(1, Math.floor(width / 2400));
-          for (let x = 0; x < width; x += stride) {
-            if (hasInk((y * width + x) * 4) && ++count >= rowLimit) return true;
+  (() => {
+    "use strict";
+    const DB_NAME="cellar-offline-ledger", DB_VERSION=1, LEGACY_KEY="consignment-wine-ledger-v1";
+    const $=id=>document.getElementById(id);
+    let db, records=[], editingId=null, formPhotos=[], pendingRecord=null, toastTimer, objectUrls=[];
+    const esc=value=>String(value==null?"":value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    function localDateTime(date=new Date()){const pad=n=>String(n).padStart(2,"0");return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`}
+    function dateKey(value){const date=String(value).slice(0,10);if(!/^\d{4}-\d\d-\d\d$/.test(date)||Number.isNaN(new Date(`${date}T00:00:00`).getTime()))throw new Error("完成時間格式不正確。");return date.replaceAll("-","")}
+    function toast(message){const box=$("toast");box.textContent=message;box.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.classList.remove("show"),2800)}
+    function openDatabase(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,DB_VERSION);request.onupgradeneeded=()=>{const database=request.result,store=database.createObjectStore("records",{keyPath:"id"});store.createIndex("serialDate","serialDate",{unique:false});database.createObjectStore("meta",{keyPath:"key"})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error("無法開啟本機資料庫。"));request.onblocked=()=>reject(new Error("資料庫升級遭其他分頁阻擋，請關閉重複分頁後再試。"))})}
+    function toImageBlob(source){const match=String(source).match(/^data:(image\/[\w.+-]+)(;base64)?,(.*)$/s);if(!match)return null;try{const raw=match[2]?atob(match[3]):decodeURIComponent(match[3]),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return new Blob([bytes],{type:match[1]})}catch{return null}}
+    async function migrateLegacy(){
+      let raw;try{raw=localStorage.getItem(LEGACY_KEY)}catch(error){$("migrationWarning").hidden=false;$("migrationWarning").textContent="無法讀取舊版資料；原資料未變更。請檢查瀏覽器儲存權限。";return}
+      if(!raw)return;
+      let legacy;try{legacy=JSON.parse(raw);if(!Array.isArray(legacy))throw new Error("舊資料不是清單")}catch(error){$("migrationWarning").hidden=false;$("migrationWarning").textContent="找到舊版資料但格式無法讀取；原始資料已保留，請勿清除瀏覽器資料。";console.error("舊資料格式無法解析",error);return}
+      await new Promise((resolve,reject)=>{
+        const tx=db.transaction(["records","meta"],"readwrite"),store=tx.objectStore("records"),meta=tx.objectStore("meta"),marker=meta.get("legacy-migration-v1");
+        marker.onsuccess=()=>{if(marker.result)return;const all=store.getAll();all.onsuccess=()=>{
+          const oldIds=new Set(all.result.map(item=>item.legacyId).filter(Boolean)),counters=new Map();
+          for(const item of all.result)if(item.serialDate&&item.serialNumber)counters.set(item.serialDate,Math.max(counters.get(item.serialDate)||0,item.serialNumber));
+          const importedAt=localDateTime();
+          for(const wine of legacy){
+            if(!wine||typeof wine!=="object"||(wine.id&&oldIds.has(String(wine.id))))continue;
+            let completedAt=wine.completedAt||wine.createdAt||wine.updatedAt;
+            if(typeof completedAt!=="string"||!/^\d{4}-\d\d-\d\dT/.test(completedAt))completedAt=importedAt;
+            completedAt=completedAt.slice(0,16);let date;try{date=dateKey(completedAt)}catch{completedAt=importedAt;date=dateKey(completedAt)}
+            const serial=(counters.get(date)||0)+1;if(serial>999){$("migrationWarning").hidden=false;$("migrationWarning").textContent="舊版資料單日超過 999 筆，無法自動分配完整序號；舊資料仍保留在瀏覽器中。";tx.abort();return}
+            counters.set(date,serial);const photo=toImageBlob(wine.photo),legacyData={...wine};delete legacyData.photo;if(wine.photo&&!photo)legacyData.photo=wine.photo;
+            store.add({id:`${date}-${String(serial).padStart(3,"0")}`,serialDate:date,serialNumber:serial,completedAt,quantity:Number.isFinite(Number(wine.quantity))?Number(wine.quantity):1,unit:"瓶",bottlesPerCase:null,description:[wine.name,wine.notes].filter(Boolean).join("｜"),photos:photo?[photo]:[],legacyId:wine.id?String(wine.id):null,legacyData});
           }
-          return false;
-        }
-        function columnHasInk(x) {
-          let count = 0, stride = Math.max(1, Math.floor(height / 2400));
-          for (let y = 0; y < height; y += stride) {
-            if (hasInk((y * width + x) * 4) && ++count >= columnLimit) return true;
-          }
-          return false;
-        }
-        while (top < height * 0.35 && !rowHasInk(top)) top++;
-        while (bottom > height * 0.65 && !rowHasInk(bottom)) bottom--;
-        while (left < width * 0.35 && !columnHasInk(left)) left++;
-        while (right > width * 0.65 && !columnHasInk(right)) right--;
-        const marginX = Math.round(width * 0.045), marginY = Math.round(height * 0.045);
-        left = Math.max(0, left - marginX); right = Math.min(width - 1, right + marginX);
-        top = Math.max(0, top - marginY); bottom = Math.min(height - 1, bottom + marginY);
-        const cropWidth = right - left + 1, cropHeight = bottom - top + 1;
-        const areaRatio = (cropWidth * cropHeight) / (width * height);
-        if (areaRatio > 0.92 || cropWidth < width * 0.45 || cropHeight < height * 0.45) return canvas;
-        const cropped = document.createElement("canvas");
-        cropped.width = cropWidth;
-        cropped.height = cropHeight;
-        cropped.getContext("2d").drawImage(canvas, left, top, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight);
-        return cropped;
-      }
-      function enhanceLabel(canvas) {
-        const {width,height} = canvas;
-        const context = canvas.getContext("2d", {willReadFrequently:true});
-        const image = context.getImageData(0, 0, width, height);
-        const source = image.data, histogram = new Uint32Array(256);
-        for (let index = 0; index < source.length; index += 4) {
-          const gray = Math.round(source[index] * 0.299 + source[index + 1] * 0.587 + source[index + 2] * 0.114);
-          histogram[gray]++;
-        }
-        const pixels = width * height;
-        function percentile(target) {
-          let cumulative = 0;
-          for (let gray = 0; gray < 256; gray++) {
-            cumulative += histogram[gray];
-            if (cumulative >= pixels * target) return gray;
-          }
-          return 255;
-        }
-        const low = percentile(0.02), high = percentile(0.98);
-        const spread = Math.max(80, high - low);
-        const grayscale = new Uint8ClampedArray(pixels);
-        for (let index = 0, pixel = 0; index < source.length; index += 4, pixel++) {
-          const gray = source[index] * 0.299 + source[index + 1] * 0.587 + source[index + 2] * 0.114;
-          grayscale[pixel] = Math.max(0, Math.min(255, Math.round(((gray - low) * 255) / spread)));
-        }
-        const output = context.createImageData(width, height), dest = output.data;
-        for (let y = 0; y < height; y++) {
-          for (let x = 0; x < width; x++) {
-            const pixel = y * width + x;
-            const center = grayscale[pixel];
-            let blur = center, neighbors = 1;
-            if (x > 0) { blur += grayscale[pixel - 1]; neighbors++; }
-            if (x + 1 < width) { blur += grayscale[pixel + 1]; neighbors++; }
-            if (y > 0) { blur += grayscale[pixel - width]; neighbors++; }
-            if (y + 1 < height) { blur += grayscale[pixel + width]; neighbors++; }
-            const sharpened = Math.max(0, Math.min(255, Math.round(center * 1.28 - (blur / neighbors) * 0.28)));
-            const offset = pixel * 4;
-            dest[offset] = sharpened; dest[offset + 1] = sharpened; dest[offset + 2] = sharpened; dest[offset + 3] = 255;
-          }
-        }
-        context.putImageData(output, 0, 0);
-        return canvas;
-      }
-      async function makeOCRVariants(source) {
-        const image = await loadPhotoImage(source);
-        const original = imageCanvas(image, 1800);
-        const enhanced = enhanceLabel(imageCanvas(image, 1800));
-        const cropped = trimLightMargins(imageCanvas(image, 1800));
-        const croppedEnhanced = enhanceLabel(cropped);
-        return [
-          {name:"原始高解析照片", image:original.toDataURL("image/png")},
-          {name:"灰階對比與輕度銳化", image:enhanced.toDataURL("image/png")},
-          {name:cropped.width === original.width && cropped.height === original.height ? "未找到安全空白邊，保留整張照片並增強" : "安全裁切空白邊＋灰階對比銳化", image:croppedEnhanced.toDataURL("image/png")}
-        ];
-      }
-      function scoreOCR(data, parsed) {
-        const overall = Number.isFinite(Number(data.confidence)) ? Number(data.confidence) : 0;
-        const lines = getLines(data).filter(line => line.text.length >= 3);
-        const lineConfidence = lines.length
-          ? lines.reduce((sum, line) => sum + line.confidence, 0) / lines.length
-          : overall;
-        const usefulFields = ["name","year","category","region"].filter(key => parsed[key]).length;
-        return overall * 0.62 + lineConfidence * 0.28 + usefulFields * 2.5;
-      }
-      function loadTesseract() {
-        if (window.Tesseract) return Promise.resolve(window.Tesseract);
-        return new Promise((resolve, reject) => {
-          let script = document.querySelector("script[data-local-ocr]");
-          if (!script) {
-            script = document.createElement("script");
-            script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
-            script.async = true;
-            script.dataset.localOcr = "true";
-          }
-          script.addEventListener("load", () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error("OCR 程式未能啟動")), {once:true});
-          script.addEventListener("error", () => {
-            script.remove();
-            reject(new Error("無法下載 OCR 程式"));
-          }, {once:true});
-          if (script.dataset.loaded === "true" && window.Tesseract) resolve(window.Tesseract);
-          script.addEventListener("load", () => { script.dataset.loaded = "true"; }, {once:true});
-          if (!script.isConnected) document.head.appendChild(script);
-        });
-      }
-      async function getOCRWorker() {
-        if (!ocrWorkerPromise) {
-          ocrWorkerPromise = loadTesseract().then(Tesseract => Tesseract.createWorker("chi_tra+eng", 1, {
-            logger: message => {
-              if (message.status === "recognizing text") {
-                const percent = Math.max(0, Math.min(100, Math.round((message.progress || 0) * 100)));
-                $("ocrProgressBar").style.width = `${percent}%`;
-                $("ocrResultSummary").textContent = `${ocrPassLabel}… ${percent}%`;
-              } else if (message.status === "loading language traineddata") {
-                setOCRStatus("首次使用需下載中英文辨識模型，請稍候…");
-              } else if (message.status) {
-                setOCRStatus("正在準備本機辨識模型…");
-              }
-            }
-          }, {
-            workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js",
-            corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1",
-            langPath: "https://tessdata.projectnaptha.com/4.0.0",
-            cacheMethod: "write",
-            gzip: true
-          }));
-          ocrWorkerPromise.catch(() => { ocrWorkerPromise = null; });
-        }
-        return ocrWorkerPromise;
-      }
-      const regionTerms = [
-        [/napa valley|napa|納帕谷/i, "美國・納帕谷"], [/bordeaux|波爾多/i, "法國・波爾多"],
-        [/bourgogne|burgundy|勃根地|布根地/i, "法國・勃根地"], [/champagne|香檳區/i, "法國・香檳區"],
-        [/barossa valley|barossa|巴羅莎/i, "澳洲・巴羅莎谷"], [/rioja|里奧哈/i, "西班牙・里奧哈"],
-        [/marlborough|馬爾堡/i, "紐西蘭・馬爾堡"], [/tuscany|toscana|托斯卡尼/i, "義大利・托斯卡尼"],
-        [/barolo|巴羅洛/i, "義大利・巴羅洛"], [/speyside|斯佩賽/i, "蘇格蘭・斯佩賽"],
-        [/yamazaki|山崎/i, "日本・山崎"], [/scotland|蘇格蘭/i, "蘇格蘭"],
-        [/\bjapan\b|日本/i, "日本"], [/\bfrance\b|法國/i, "法國"], [/\bitaly\b|義大利/i, "義大利"],
-        [/\bspain\b|西班牙/i, "西班牙"], [/\baustralia\b|澳洲|澳大利亞/i, "澳洲"],
-        [/\bnew zealand\b|紐西蘭/i, "紐西蘭"], [/\bcalifornia\b|加州/i, "美國・加州"]
-      ];
-      const categoryRules = [
-        [/\bwhisk(?:y|ey)\b|威士忌|ウイスキー/i, "威士忌"],
-        [/\bbrandy\b|白蘭地/i, "白蘭地"],
-        [/\bchampagne\b|\bsparkling\b|香檳/i, "香檳"],
-        [/\bsake\b|\bjunmai\b|\bdaiginjo\b|清酒|純米|大吟[釀醸]|本釀造/i, "清酒"],
-        [/\bwhite wine\b|\bsauvignon blanc\b|\bchardonnay\b|白酒/i, "白酒"],
-        [/\bred wine\b|\bcabernet\b|\bmerlot\b|\bpinot noir\b|\bshiraz\b|\bsangiovese\b|紅酒/i, "紅酒"]
-      ];
-      function normalizeOCRLine(value) {
-        return String(value || "")
-          .replace(/([\u3400-\u9fff])\s+(?=[\u3400-\u9fff])/g, "$1")
-          .replace(/[ \t]+/g, " ")
-          .replace(/^[|｜•·\s]+|[|｜•·\s]+$/g, "")
-          .trim();
-      }
-      function hasPattern(pattern, text) {
-        return pattern.test(text) || pattern.test(text.replace(/\s+/g, ""));
-      }
-      function getLines(data) {
-        const overall = Number.isFinite(Number(data.confidence)) ? Number(data.confidence) : 0;
-        return (data.lines || []).map(line => ({
-          text: normalizeOCRLine(line.text),
-          confidence: Number.isFinite(Number(line.confidence)) ? Number(line.confidence) : overall
-        })).filter(line => line.text);
-      }
-      function isYearOrPriceLine(text) {
-        const clean = text.replace(/[,，]/g, "").trim();
-        if (/(?:NT\$|TWD|USD|EUR|GBP|JPY|¥|￥|\$|€|£)\s*\d|\d\s*(?:元|NTD)\b/i.test(clean)) return true;
-        if (/\b(?:price|retail|srp|msrp|price tag|酒價|價格|售價)\b|價格|售價|酒價/i.test(clean)) return true;
-        if (/\b\d+(?:\.\d+)?\s*(?:ml|cl|lit(?:er|re)s?|l|%|proof|vol)\b/i.test(clean)) return true;
-        if (/\b(?:alc(?:ohol)?\.?|abv)\b|酒精濃度/i.test(clean)) return true;
-        if (/^\D{0,8}(?:19\d{2}|20[0-3]\d)\D{0,8}$/.test(clean)) return true;
-        return /^\d[\d\s.,/-]*$/.test(clean);
-      }
-      function parseLabel(data) {
-        const raw = String(data.text || "").trim();
-        const overall = Number.isFinite(Number(data.confidence)) ? Number(data.confidence) : 0;
-        const lines = getLines(data);
-        const result = {name:"", year:"", category:"", region:"", confidence:Math.round(overall), fieldConfidence:{}, raw};
-        const yearCandidates = lines.map(line => {
-          const match = line.text.match(/(?:19\d{2}|20[0-3]\d)/);
-          const explicit = /\b(vintage|mill[eé]sime|year)\b|年份|年分|ヴィンテージ/i.test(line.text);
-          const isolated = match && /^\D{0,8}(?:19\d{2}|20[0-3]\d)\D{0,8}$/.test(line.text);
-          const currencyOrPrice = /(?:NT\$|TWD|USD|EUR|GBP|JPY|¥|￥|\$|€|£)\s*\d|\d[\d,.\s]*(?:元|NTD|TWD|USD|EUR|GBP|JPY|¥|￥|\$|€|£)/i.test(line.text)
-            || /\b(?:price|retail|srp|msrp)\b|價格|售價|酒價/i.test(line.text);
-          return match && (explicit || isolated) && !currencyOrPrice
-            ? {...line, value:match[0]} : null;
-        }).filter(Boolean).sort((a,b) => b.confidence - a.confidence);
-        if (yearCandidates.length && overall >= 58 && yearCandidates[0].confidence >= 75) {
-          result.year = yearCandidates[0].value;
-          result.fieldConfidence.year = Math.round(yearCandidates[0].confidence);
-        }
-        const categoryEvidence = lines.map(line => {
-          const match = categoryRules.find(([pattern]) => hasPattern(pattern, line.text));
-          return match ? {...line, value:match[1]} : null;
-        }).filter(line => line && line.confidence >= 72).sort((a,b) => b.confidence - a.confidence);
-        if (categoryEvidence.length) {
-          result.category = categoryEvidence[0].value;
-          result.fieldConfidence.category = Math.round(categoryEvidence[0].confidence);
-        }
-        const regionEvidence = lines.map(line => {
-          const match = regionTerms.find(([pattern]) => hasPattern(pattern, line.text));
-          return match ? {...line, value:match[1]} : null;
-        }).filter(line => line && line.confidence >= 78).sort((a,b) => b.confidence - a.confidence);
-        if (regionEvidence.length) {
-          result.region = regionEvidence[0].value;
-          result.fieldConfidence.region = Math.round(regionEvidence[0].confidence);
-        }
-        const candidates = lines.filter(line => {
-          const text = line.text;
-          if (line.confidence < 80 || overall < 62 || text.length < 3 || text.length > 50) return false;
-          if (isYearOrPriceLine(text) || /(?:19\d{2}|20[0-3]\d)/.test(text)) return false;
-          if (/\b(?:vintage|mill[eé]sime|year|alcohol|alc|vol|bottled|estate bottled|product of|imported by|contains sulfites)\b|年份|年分|酒精濃度|裝瓶|葡萄酒|酒精/i.test(text)) return false;
-          if (categoryRules.some(([pattern]) => hasPattern(pattern, text))) return false;
-          if (regionTerms.some(([pattern]) => hasPattern(pattern, text)) && text.split(/\s+/).length <= 2) return false;
-          return /[A-Za-z\u3400-\u9fff]/.test(text);
-        }).sort((a,b) => b.confidence - a.confidence);
-        if (candidates.length) {
-          result.name = candidates[0].text;
-          result.fieldConfidence.name = Math.round(candidates[0].confidence);
-        }
-        return result;
-      }
-      function fillUnenteredSuggestions(suggestions) {
-        const form = $("wineForm").elements;
-        for (const key of ["name","year","category","region"]) {
-          const current = String(form[key].value).trim();
-          const previousSuggestion = lastOCRSuggestions[key] || "";
-          if (!current || (previousSuggestion && current === previousSuggestion)) form[key].value = suggestions[key] || "";
-        }
-        lastOCRSuggestions = Object.fromEntries(["name","year","category","region"].map(key => [key, suggestions[key] || ""]));
-      }
-      function showForm() {
-        $("photoStep").hidden = true;
-        $("wineForm").hidden = false;
-        $("wineName").focus();
-      }
-      async function recognizeLabel() {
-        if (!photoData) { setOCRStatus("請先拍攝或選擇酒標照片。", "error"); return; }
-        $("runOcr").disabled = true;
-        $("manualEntry").disabled = true;
-        $("ocrRetry").disabled = true;
-        $("ocrRetake").disabled = true;
-        $("ocrResult").hidden = false;
-        $("ocrProgress").hidden = false;
-        $("ocrProgressBar").style.width = "0";
-        $("ocrResultSummary").textContent = "正在準備本機辨識模型…";
-        $("ocrConfidence").textContent = "";
-        $("ocrMethods").textContent = "";
-        setOCRStatus("正在準備本機辨識模型…");
-        try {
-          const worker = await getOCRWorker();
-          const variants = await makeOCRVariants(photoData);
-          const pageModes = [
-            {value:"11", name:"散佈文字模式"},
-            {value:"6", name:"區塊文字模式"}
-          ];
-          const attempts = [];
-          const total = variants.length * pageModes.length;
-          for (const mode of pageModes) {
-            await worker.setParameters({tessedit_pageseg_mode:mode.value, preserve_interword_spaces:"1"});
-            for (const [index, variant] of variants.entries()) {
-              ocrPassLabel = `第 ${attempts.length + 1}/${total} 次：${variant.name}・${mode.name}`;
-              $("ocrProgressBar").style.width = "0";
-              $("ocrResultSummary").textContent = `本機辨識中：${ocrPassLabel}`;
-              setOCRStatus(ocrPassLabel);
-              try {
-                const recognized = await worker.recognize(variant.image);
-                const parsed = parseLabel(recognized.data || {});
-                attempts.push({
-                  variant:variant.name,
-                  mode:mode.name,
-                  parsed,
-                  data:recognized.data || {},
-                  score:scoreOCR(recognized.data || {}, parsed)
-                });
-              } catch (error) {
-                console.warn(`OCR ${ocrPassLabel} 失敗`, error);
-              }
-            }
-          }
-          if (!attempts.length) throw new Error("所有本機辨識策略均未成功");
-          attempts.sort((a,b) => b.score - a.score);
-          const best = attempts[0];
-          const suggestions = best.parsed;
-          fillUnenteredSuggestions(suggestions);
-          const filled = ["name","year","category","region"].filter(key => suggestions[key]);
-          const fieldNames = {name:"品名",year:"年份",category:"酒類",region:"產區"};
-          $("ocrResultSummary").textContent = filled.length
-            ? `最佳結果來自「${best.variant}・${best.mode}」。只預填通過信心門檻的欄位：${filled.map(key => fieldNames[key]).join("、")}。`
-            : `最佳結果來自「${best.variant}・${best.mode}」，但沒有欄位達到安全預填門檻；請手動確認。`;
-          const averageFieldConfidence = filled.length
-            ? Math.round(filled.reduce((sum,key) => sum + suggestions.fieldConfidence[key], 0) / filled.length)
-            : 0;
-          $("ocrConfidence").textContent = `整體信心 ${suggestions.confidence}%・預填欄位平均信心 ${averageFieldConfidence}%${filled.length ? `（${filled.map(key => `${fieldNames[key]} ${suggestions.fieldConfidence[key]}%`).join("、")}）` : ""}。OCR 信心是引擎參考值，不保證正確。`;
-          $("ocrMethods").textContent = `已比較 ${attempts.length} 組本機結果；${attempts.map(item => `${item.variant}／${item.mode}（OCR ${item.parsed.confidence}%）`).join("・")}`;
-          $("ocrText").textContent = suggestions.raw || "未辨識到文字。";
-          $("ocrResult").hidden = false;
-          $("formOcrNote").textContent = "辨識預填僅供參考；請對照照片和原始辨識文字，核對或修正後再儲存。";
-          setOCRStatus(suggestions.raw ? "辨識完成，請確認下方預填欄位和酒標內容。" : "沒有讀到清晰文字，請確認照片清晰並手動輸入。", suggestions.raw ? "success" : "error");
-          showForm();
-        } catch (error) {
-          console.error("酒標本機 OCR 失敗", error);
-          const fallback = "本機 OCR 無法載入或執行（可能是網路、模型或瀏覽器限制）。照片未上傳；可重試或手動輸入。";
-          $("ocrResultSummary").textContent = fallback;
-          $("ocrConfidence").textContent = "";
-          $("ocrMethods").textContent = "";
-          $("ocrText").textContent = "";
-          $("ocrResult").hidden = false;
-          setOCRStatus(fallback, "error");
-        } finally {
-          $("runOcr").disabled = !photoData;
-          $("manualEntry").disabled = false;
-          $("ocrRetry").disabled = false;
-          $("ocrRetake").disabled = false;
-          $("ocrProgress").hidden = true;
-          ocrPassLabel = "";
-        }
-      }
-      function openEditor(wine) {
-        editingId = wine ? wine.id : null;
-        $("wineModalTitle").textContent = wine ? "編輯寄放酒品" : "新增寄放酒品";
-        $("wineModalDesc").textContent = wine ? "可核對或修改所有欄位；酒標辨識結果不會覆蓋已填內容。" : "先拍下酒標，試著讀取酒款資訊，再確認內容。";
-        $("wineForm").reset();
-        const form = $("wineForm").elements;
-        for (const key of ["name","category","year","region","quantity","owner","estimate","onlineEstimate","onlineSource","suggestedPrice","status","notes"]) {
-          if (wine) form[key].value = wine[key] == null ? "" : wine[key];
-        }
-        if (!wine) { form.quantity.value = 1; form.status.value = "selling"; }
-        lastOCRSuggestions = {};
-        showPhoto(wine ? wine.photo : "");
-        $("photoStep").hidden = !!wine;
-        $("wineForm").hidden = !wine;
-        $("winePhoto").value = "";
-        $("runOcr").disabled = !photoData;
-        $("ocrProgress").hidden = true;
-        $("ocrProgressBar").style.width = "0";
-        $("ocrResult").hidden = true;
-        $("formOcrNote").textContent = "辨識結果只是預填建議，請核對酒標後再儲存。";
-        setOCRStatus(wine ? "可更新酒標照片；也可直接編輯資料。" : "可拍攝瓶身正面或選擇酒標照片開始。");
-        $("wineOverlay").classList.add("open");
-        if (wine) $("wineName").focus();
-      }
-      function closeModals() { document.querySelectorAll(".overlay").forEach(box => box.classList.remove("open")); }
-      function handleAction(event) {
-        const edit = event.target.closest("[data-edit]"), stock = event.target.closest("[data-stock]");
-        if (edit) openEditor(wines.find(wine => wine.id === edit.dataset.edit));
-        if (stock) {
-          stockId = stock.dataset.stock;
-          const wine = wines.find(item => item.id === stockId);
-          if (!wine) return;
-          $("stockWineName").textContent = `${wine.name}・目前待售 ${wine.quantity} 瓶`;
-          $("stockForm").reset();
-          $("stockOverlay").classList.add("open");
-          $("stockQuantity").focus();
-        }
-      }
-      $("addWine").addEventListener("click", () => {
-        openEditor(null);
-        if ((navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-          $("winePhoto").click();
-        }
+          for(const [date,serial] of counters)meta.put({key:`serial:${date}`,value:serial});meta.put({key:"legacy-migration-v1",value:true});
+        }};
+        tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("匯入舊資料失敗。"));tx.onabort=()=>reject(tx.error||new Error("匯入舊資料已取消。"));
       });
-      $("search").addEventListener("input",render);
-      $("categoryFilter").addEventListener("change",render);
-      $("statusFilter").addEventListener("change",render);
-      $("wineRows").addEventListener("click",handleAction);
-      $("mobileRows").addEventListener("click",handleAction);
-      document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click",closeModals));
-      document.querySelectorAll(".overlay").forEach(box => box.addEventListener("click",event => {if(event.target===box)closeModals();}));
-      document.addEventListener("keydown",event => {if(event.key==="Escape")closeModals();});
-      $("runOcr").addEventListener("click", recognizeLabel);
-      $("ocrRetry").addEventListener("click", recognizeLabel);
-      $("ocrRetake").addEventListener("click", () => $("changePhoto").click());
-      $("manualEntry").addEventListener("click", () => {
-        $("formOcrNote").textContent = photoData
-          ? "尚未執行辨識；可依照片手動輸入，也可返回上一步辨識。"
-          : "尚未選擇照片或執行辨識；請手動確認並輸入酒標資料。";
-        showForm();
-      });
-      $("changePhoto").addEventListener("click", () => {
-        $("photoStep").hidden = false;
-        $("wineForm").hidden = true;
-        $("winePhoto").value = "";
-        setOCRStatus("拍攝或選擇新照片後，可重新辨識；已填欄位會保留。");
-        $("winePhoto").click();
-      });
-      $("removePhoto").addEventListener("click",() => {
-        showPhoto("");
-        $("winePhoto").value = "";
-        $("ocrResult").hidden = true;
-        $("formOcrNote").textContent = "已移除照片；酒品資料仍可手動編輯。";
-      });
-      $("winePhoto").addEventListener("change",event => {
-        const file = event.target.files && event.target.files[0]; if (!file) return;
-        if (!file.type.startsWith("image/")) { toast("請選擇圖片檔案。"); event.target.value=""; return; }
-        const reader = new FileReader();
-        reader.onerror = () => toast("無法讀取這張照片，請重新選擇。");
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = () => toast("無法處理這張照片，請換一張圖片。");
-          img.onload = () => {
-            const scale = Math.min(1,1800/Math.max(img.width,img.height));
-            const canvas = document.createElement("canvas");
-            canvas.width=Math.max(1,Math.round(img.width*scale)); canvas.height=Math.max(1,Math.round(img.height*scale));
-            canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-            showPhoto(canvas.toDataURL("image/jpeg",0.88));
-            $("runOcr").disabled = false;
-            $("ocrResult").hidden = true;
-            $("ocrProgress").hidden = true;
-            $("ocrConfidence").textContent = "";
-            $("ocrMethods").textContent = "";
-            setOCRStatus("照片已就緒。點選「辨識酒標資訊」，或選擇手動輸入。");
-          };
-          img.src=reader.result;
-        };
-        reader.readAsDataURL(file);
-      });
-      $("wineForm").addEventListener("submit",event => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget), quantity=Number(data.get("quantity"));
-        const prices=["estimate","onlineEstimate","suggestedPrice"].map(key => data.get(key));
-        if (!Number.isInteger(quantity)||quantity<0||prices.some(value => value!==""&&(!Number.isFinite(Number(value))||Number(value)<0))) {
-          toast("數量請輸入 0 或正整數，價格不可小於 0。"); return;
-        }
-        const previous=editingId&&wines.find(wine=>wine.id===editingId);
-        const oldWines=wines;
-        const wine={
-          id:previous?previous.id:`wine-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,
-          name:String(data.get("name")).trim(),category:data.get("category"),year:String(data.get("year")).trim(),
-          region:String(data.get("region")).trim(),quantity,owner:String(data.get("owner")).trim(),
-          estimate:data.get("estimate")===""?"":Number(data.get("estimate")),
-          onlineEstimate:data.get("onlineEstimate")===""?"":Number(data.get("onlineEstimate")),
-          onlineSource:String(data.get("onlineSource")).trim(),
-          suggestedPrice:data.get("suggestedPrice")===""?"":Number(data.get("suggestedPrice")),
-          status:data.get("status"),notes:String(data.get("notes")).trim(),photo:photoData
-        };
-        if(wine.status==="sold")wine.quantity=0;
-        if(previous)wines=wines.map(item=>item.id===previous.id?wine:item);else wines=[wine,...wines];
-        if(!persist()){wines=oldWines;return;}
-        render();closeModals();toast(previous?"酒品資料已更新":"寄放酒品已新增");
-      });
-      $("stockForm").addEventListener("submit",event => {
-        event.preventDefault();
-        const data=new FormData(event.currentTarget),amount=Number(data.get("quantity")),wine=wines.find(item=>item.id===stockId);
-        if(!wine||!Number.isInteger(amount)||amount<1){toast("請輸入有效的瓶數。");return;}
-        if(data.get("action")!=="in"&&amount>wine.quantity){toast(`數量不足，目前待售 ${wine.quantity} 瓶。`);return;}
-        const old={quantity:wine.quantity,status:wine.status};
-        if(data.get("action")==="in"){wine.quantity+=amount;wine.status="selling";}
-        else{wine.quantity-=amount;if(wine.quantity===0)wine.status="sold";}
-        if(!persist()){wine.quantity=old.quantity;wine.status=old.status;return;}
-        render();closeModals();
-        toast(data.get("action")==="in"?`已入庫 ${amount} 瓶`:data.get("action")==="sold"?`已售出 ${amount} 瓶`:`已出庫 ${amount} 瓶`);
-      });
-      render();
-    })();
+    }
+    function loadRecords(){return new Promise((resolve,reject)=>{const request=db.transaction("records","readonly").objectStore("records").getAll();request.onsuccess=()=>resolve(request.result.sort((a,b)=>b.completedAt.localeCompare(a.completedAt)||b.id.localeCompare(a.id)));request.onerror=()=>reject(request.error||new Error("讀取盤點記錄失敗。"))})}
+    function saveNew(record){return new Promise((resolve,reject)=>{
+      const tx=db.transaction(["records","meta"],"readwrite"),store=tx.objectStore("records"),meta=tx.objectStore("meta"),date=record.serialDate;let failure;
+      const saved=meta.get(`serial:${date}`);
+      saved.onsuccess=()=>{const dateRecords=store.index("serialDate").getAll(date);dateRecords.onsuccess=()=>{
+        const maximum=dateRecords.result.reduce((max,item)=>Math.max(max,item.serialNumber||Number(item.id.slice(-3))||0),0),next=Math.max(saved.result?.value||0,maximum)+1;
+        if(next>999){failure=new Error("當日流水號已達 999 筆，請選擇其他完成日期。");tx.abort();return}
+        record.serialNumber=next;record.id=`${date}-${String(next).padStart(3,"0")}`;store.add(record);meta.put({key:`serial:${date}`,value:next});
+      }};
+      tx.oncomplete=()=>resolve(record);tx.onerror=()=>reject(failure||tx.error||new Error("儲存記錄失敗。"));tx.onabort=()=>reject(failure||tx.error||new Error("儲存記錄已取消。"));
+    })}
+    function saveEdit(record){return new Promise((resolve,reject)=>{
+      const tx=db.transaction("records","readwrite"),store=tx.objectStore("records"),request=store.get(record.id);let failure;
+      request.onsuccess=()=>{if(!request.result){failure=new Error("記錄已不存在，請重新整理清單。");tx.abort();return}store.put(record)};
+      tx.oncomplete=()=>resolve(record);tx.onerror=()=>reject(failure||tx.error||new Error("更新記錄失敗。"));tx.onabort=()=>reject(failure||tx.error||new Error("更新記錄已取消。"));
+    })}
+    function deleteRecord(id){return new Promise((resolve,reject)=>{const tx=db.transaction("records","readwrite");tx.objectStore("records").delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("刪除記錄失敗。"))})}
+    function clearUrls(){for(const url of objectUrls)URL.revokeObjectURL(url);objectUrls=[]}
+    function photoUrl(photo){if(photo instanceof Blob){const url=URL.createObjectURL(photo);objectUrls.push(url);return url}return typeof photo==="string"&&photo.startsWith("data:image/")?photo:""}
+    function paintPhotos(){clearUrls();$("photoPreviews").innerHTML=formPhotos.map((photo,index)=>{const src=photoUrl(photo);return `<div class="photo">${src?`<img src="${src}" alt="盤點照片 ${index+1}">`:"圖片無法預覽"}<button type="button" data-remove-photo="${index}" aria-label="移除照片">×</button></div>`}).join("")}
+    function render(){
+      clearUrls();const query=$("search").value.trim().toLocaleLowerCase(),found=records.filter(record=>[record.id,record.completedAt,record.description,record.quantity,record.unit].join(" ").toLocaleLowerCase().includes(query));
+      $("recordList").innerHTML=found.length?found.map(record=>{const cover=photoUrl(record.photos?.[0]);return `<article class="record"><div class="cover">${cover?`<img src="${cover}" alt="盤點照片">`:"沒有照片"}</div><div class="rec-main"><div class="rec-title"><strong>${esc(record.id)}</strong><span class="status">${record.photos?.length||0} 張照片</span></div><div class="rec-meta">${esc(record.completedAt.replace("T"," "))}　${Number(record.quantity)} ${esc(record.unit)}${record.unit==="箱"&&record.bottlesPerCase?`（每箱 ${record.bottlesPerCase} 瓶）`:""}${record.description?`\n${esc(record.description)}`:""}</div><div class="rec-actions"><button class="btn" data-view="${esc(record.id)}">查看</button><button class="btn" data-edit="${esc(record.id)}">編輯</button><button class="btn danger" data-delete="${esc(record.id)}">刪除</button></div></div></article>`}).join(""):'<div class="card empty">目前沒有記錄，或找不到符合的內容。</div>';
+    }
+    function setPage(page){document.querySelectorAll(".tab").forEach(tab=>tab.classList.toggle("active",tab.dataset.tab===page));$("entryPanel").classList.toggle("active",page==="entry");$("listPanel").classList.toggle("active",page==="list");if(page==="list")render()}
+    function resetForm(){editingId=null;formPhotos=[];pendingRecord=null;$("entryForm").reset();$("formError").hidden=true;$("completedAt").value=localDateTime();$("quantity").value="1";$("unit").value="箱";$("bottlesField").hidden=false;$("formHeading").textContent="新增盤點記錄";$("serialPreview").textContent="儲存時自動編號：日期＋三位每日流水號";$("saveButton").textContent="確認新增";$("cancelEdit").hidden=true;$("photoInput").value="";paintPhotos()}
+    function editRecord(id){const record=records.find(item=>item.id===id);if(!record)return;editingId=id;formPhotos=[...(record.photos||[])];$("entryForm").reset();$("formError").hidden=true;$("completedAt").value=record.completedAt;$("quantity").value=record.quantity;$("unit").value=record.unit;$("bottlesPerCase").value=record.bottlesPerCase||"";$("description").value=record.description||"";$("formHeading").textContent="編輯盤點記錄";$("serialPreview").textContent=`序號固定：${record.id}`;$("saveButton").textContent="確認修改";$("cancelEdit").hidden=false;$("photoInput").value="";$("bottlesField").hidden=record.unit!=="箱";setPage("entry");paintPhotos();window.scrollTo(0,0)}
+    function viewRecord(id){const record=records.find(item=>item.id===id);if(!record)return;$("detailTitle").textContent=record.id;clearUrls();$("detailBody").innerHTML=`<div class="detail-lines"><strong>完成時間：</strong>${esc(record.completedAt.replace("T"," "))}\n<strong>數量：</strong>${Number(record.quantity)} ${esc(record.unit)}${record.unit==="箱"&&record.bottlesPerCase?`（每箱 ${record.bottlesPerCase} 瓶）`:""}\n<strong>照片：</strong>${record.photos?.length||0} 張\n<strong>特別描述：</strong>${esc(record.description||"—")}</div><div class="detail-photos">${(record.photos||[]).map((photo,index)=>{const src=photoUrl(photo);return src?`<img src="${src}" alt="${esc(record.id)} 照片 ${index+1}">`:""}).join("")}</div>`;$("detailOverlay").classList.add("open")}
+    function xmlEscape(value){return String(value==null?"":value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;")}
+    function columnName(index){let name="";while(index){const remainder=(index-1)%26;name=String.fromCharCode(65+remainder)+name;index=Math.floor((index-1)/26)}return name}
+    function crc32(bytes){let crc=0xffffffff;for(const byte of bytes){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}return(crc^0xffffffff)>>>0}
+    function write16(view,offset,value){view.setUint16(offset,value,true)}function write32(view,offset,value){view.setUint32(offset,value>>>0,true)}
+    function makeZip(files){
+      const encoder=new TextEncoder(),localParts=[],centralParts=[];let offset=0;
+      for(const [name,text] of files){
+        const nameBytes=encoder.encode(name),data=encoder.encode(text),crc=crc32(data),local=new Uint8Array(30+nameBytes.length+data.length),lv=new DataView(local.buffer);
+        write32(lv,0,0x04034b50);write16(lv,4,20);write16(lv,6,0x0800);write16(lv,8,0);write16(lv,10,0);write16(lv,12,33);write32(lv,14,crc);write32(lv,18,data.length);write32(lv,22,data.length);write16(lv,26,nameBytes.length);write16(lv,28,0);local.set(nameBytes,30);local.set(data,30+nameBytes.length);localParts.push(local);
+        const central=new Uint8Array(46+nameBytes.length),cv=new DataView(central.buffer);write32(cv,0,0x02014b50);write16(cv,4,20);write16(cv,6,20);write16(cv,8,0x0800);write16(cv,10,0);write16(cv,12,0);write16(cv,14,33);write32(cv,16,crc);write32(cv,20,data.length);write32(cv,24,data.length);write16(cv,28,nameBytes.length);write16(cv,30,0);write16(cv,32,0);write16(cv,34,0);write16(cv,36,0);write32(cv,38,0);write32(cv,42,offset);central.set(nameBytes,46);centralParts.push(central);offset+=local.length;
+      }
+      const centralSize=centralParts.reduce((sum,part)=>sum+part.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);write32(ev,0,0x06054b50);write16(ev,4,0);write16(ev,6,0);write16(ev,8,files.length);write16(ev,10,files.length);write32(ev,12,centralSize);write32(ev,16,offset);write16(ev,20,0);
+      return new Blob([...localParts,...centralParts,end],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    }
+    function excelReport(){
+      const rows=[["記錄序號","完成時間","數量","單位","每箱瓶數","照片數","特別描述"],...records.map(record=>[record.id,record.completedAt.replace("T"," "),record.quantity,record.unit,record.unit==="箱"?(record.bottlesPerCase??""):"",record.photos?.length||0,record.description||""])];
+      const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows.map((row,rowIndex)=>`<row r="${rowIndex+1}">${row.map((value,columnIndex)=>{const cell=columnName(columnIndex+1)+(rowIndex+1);return typeof value==="number"?`<c r="${cell}"><v>${value}</v></c>`:`<c r="${cell}" t="inlineStr"><is><t xml:space="preserve">${xmlEscape(value)}</t></is></c>`}).join("")}</row>`).join("")}</sheetData></worksheet>`;
+      return makeZip([["[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],["_rels/.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],["xl/workbook.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="盤點記錄" sheetId="1" r:id="rId1"/></sheets></workbook>'],["xl/_rels/workbook.xml.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],["xl/worksheets/sheet1.xml",sheet]]);
+    }
+    $("unit").addEventListener("change",()=>{$("bottlesField").hidden=$("unit").value!=="箱";if($("unit").value!=="箱")$("bottlesPerCase").value=""});
+    $("completedAt").addEventListener("change",()=>{if(!editingId)$("serialPreview").textContent=`儲存時自動編號：${dateKey($("completedAt").value)}-三位每日流水號`});
+    $("photoInput").addEventListener("change",event=>{for(const file of [...event.target.files||[]]){if(!file.type.startsWith("image/")){toast("已略過非圖片檔案。");continue}formPhotos.push(file)}event.target.value="";paintPhotos()});
+    $("photoPreviews").addEventListener("click",event=>{const button=event.target.closest("[data-remove-photo]");if(button){formPhotos.splice(Number(button.dataset.removePhoto),1);paintPhotos()}});
+    document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>setPage(tab.dataset.tab)));
+    $("cancelEdit").addEventListener("click",resetForm);$("search").addEventListener("input",render);
+    $("entryForm").addEventListener("submit",event=>{
+      event.preventDefault();$("formError").hidden=true;
+      const quantity=Number($("quantity").value),unit=$("unit").value,bottles=$("bottlesPerCase").value,completedAt=$("completedAt").value;
+      let error="";
+      if(!completedAt)error="請填寫完成時間。";
+      else if(!Number.isInteger(quantity)||quantity<1)error="數量必須是 1 或以上的整數。";
+      else if(unit!=="箱"&&unit!=="瓶")error="請選擇「箱」或「瓶」作為單位。";
+      else if(unit==="箱"&&bottles!==""&&(!Number.isInteger(Number(bottles))||Number(bottles)<1))error="每箱瓶數必須是 1 或以上的整數。";
+      if(error){$("formError").textContent=error;$("formError").hidden=false;return}
+      let date;try{date=dateKey(completedAt)}catch(problem){$("formError").textContent=problem.message;$("formError").hidden=false;return}
+      const previous=editingId?records.find(item=>item.id===editingId):null;
+      pendingRecord={...(previous||{}),id:editingId,serialDate:previous?previous.serialDate:date,serialNumber:previous?previous.serialNumber:0,completedAt,quantity,unit,bottlesPerCase:unit==="箱"&&bottles?Number(bottles):null,description:$("description").value.trim(),photos:[...formPhotos]};
+      $("reviewTitle").textContent=editingId?"確認修改內容":"確認新增內容";
+      $("reviewContent").innerHTML=`<strong>完成時間：</strong>${esc(completedAt.replace("T"," "))}<br><strong>數量：</strong>${quantity} ${esc(unit)}${unit==="箱"&&bottles?`（每箱 ${bottles} 瓶）`:""}<br><strong>相片：</strong>${formPhotos.length} 張<br><strong>特別描述：</strong><br>${esc(pendingRecord.description||"未填寫")}<p class="hint">${editingId?`原序號 ${esc(editingId)} 將保留。`:"按下「確認儲存」後，才會建立記錄並分配正式序號。"}</p>`;
+      $("reviewConfirm").textContent=editingId?"確認儲存修改":"確認儲存並編號";
+      $("reviewOverlay").classList.add("open");
+    });
+    $("reviewCancel").addEventListener("click",()=>{$("reviewOverlay").classList.remove("open")});
+    $("reviewConfirm").addEventListener("click",async()=>{
+      if(!pendingRecord)return;
+      const button=$("reviewConfirm");button.disabled=true;
+      try{
+        if(editingId)await saveEdit(pendingRecord);else await saveNew(pendingRecord);
+        const wasEditing=!!editingId;records=await loadRecords();$("reviewOverlay").classList.remove("open");resetForm();setPage("list");toast(wasEditing?"盤點記錄已確認並更新。":"已確認儲存，盤點記錄已新增。");
+      }catch(error){console.error("儲存盤點記錄失敗",error);$("reviewOverlay").classList.remove("open");$("formError").textContent=error.message||"儲存失敗，資料未變更。";$("formError").hidden=false}
+      finally{button.disabled=false}
+    });
+    $("recordList").addEventListener("click",async event=>{
+      const target=event.target.closest("[data-view],[data-edit],[data-delete]");if(!target)return;const id=target.dataset.view||target.dataset.edit||target.dataset.delete;
+      if(target.dataset.view)viewRecord(id);if(target.dataset.edit)editRecord(id);
+      if(target.dataset.delete&&window.confirm(`確定刪除 ${id}？此動作無法復原。`)){try{await deleteRecord(id);records=await loadRecords();render();toast("盤點記錄已刪除。")}catch(error){console.error("刪除盤點記錄失敗",error);toast(error.message||"刪除失敗。")}}
+    });
+    $("closeDetail").addEventListener("click",()=>{$("detailOverlay").classList.remove("open");clearUrls()});
+    $("detailOverlay").addEventListener("click",event=>{if(event.target===$("detailOverlay")){$("detailOverlay").classList.remove("open");clearUrls()}});
+    $("exportButton").addEventListener("click",()=>{try{const blob=excelReport(),url=URL.createObjectURL(blob),anchor=document.createElement("a"),date=localDateTime().slice(0,10).replaceAll("-","");anchor.href=url;anchor.download=`酒窖盤點_${date}.xlsx`;document.body.appendChild(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(`已匯出 ${records.length} 筆 Excel 記錄。`)}catch(error){console.error("匯出 Excel 失敗",error);toast("Excel 報表匯出失敗，請重試。")}});
+    const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+    $("voiceButton").addEventListener("click",()=>{
+      if(!SpeechRecognition){$("voiceNote").textContent="此瀏覽器不支援網站語音辨識，請使用手機鍵盤的中文聽寫功能；其離線能力依裝置與語言設定而異。";return}
+      if(!window.confirm("網站麥克風辨識通常需要網路，語音可能會傳送至瀏覽器提供的辨識服務。網站不會錄音或保存音訊。是否啟用一次繁體中文語音辨識？"))return;
+      const recognition=new SpeechRecognition();recognition.lang="zh-TW";recognition.interimResults=false;recognition.continuous=false;
+      const input=$("description"),start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;
+      $("voiceButton").disabled=true;$("voiceButton").classList.add("listening");$("voiceNote").textContent="請開始說話；語音辨識可能需要網路，網站不會保存音訊。";
+      recognition.onresult=event=>{const transcript=event.results[0][0].transcript;input.value=input.value.slice(0,start)+transcript+input.value.slice(end);const cursor=start+transcript.length;input.focus();input.setSelectionRange(cursor,cursor)};
+      recognition.onerror=event=>{$("voiceNote").textContent=event.error==="not-allowed"?"麥克風權限未開啟；請改用手機鍵盤內建聽寫。":"語音辨識未能完成；可改用手機鍵盤內建聽寫。"};
+      recognition.onend=()=>{$("voiceButton").disabled=false;$("voiceButton").classList.remove("listening");if($("voiceNote").textContent.startsWith("請開始說話"))$("voiceNote").textContent="辨識結束。網站不會保存音訊。"};
+      try{recognition.start()}catch(error){$("voiceButton").disabled=false;$("voiceButton").classList.remove("listening");$("voiceNote").textContent="無法啟動語音辨識；請改用手機鍵盤內建聽寫。"}
+    });
+    function updateConnection(){ $("connectionStatus").textContent=navigator.onLine?"已連線":"離線可用"; }
+    window.addEventListener("online",updateConnection);window.addEventListener("offline",updateConnection);
+    async function boot(){
+      db=await openDatabase();await migrateLegacy();records=await loadRecords();$("completedAt").value=localDateTime();$("bottlesField").hidden=$("unit").value!=="箱";updateConnection();render();
+      if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(error=>{console.error("離線快取註冊失敗",error);toast("離線快取未啟用；請保持網路並重新載入一次。")});
+      try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(error){console.warn("無法要求瀏覽器保留本機資料",error)}
+    }
+    boot().catch(error=>{console.error("啟動盤點頁面失敗",error);$("migrationWarning").hidden=false;$("migrationWarning").textContent=`無法開啟本機盤點資料：${error.message||"未知錯誤"}。請勿清除瀏覽器資料。`});
+  })();
   </script>
 </body>
 </html>
