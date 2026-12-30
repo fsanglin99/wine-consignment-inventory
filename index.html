@@ -100,6 +100,11 @@
     .photo-step-title{font-size:13px;font-weight:700;margin-bottom:5px}
     .privacy-note,.ocr-status{font-size:10px;color:var(--muted);line-height:1.6}
     .privacy-note{padding:10px 11px;background:#f5f7f3;border-radius:8px;margin:10px 0 14px}
+    .capture-guide{margin-bottom:13px;padding:11px 12px;border:1px solid #e5eae3;border-radius:9px;background:#fbfcf9}
+    .capture-guide-title{font-size:10px;font-weight:700;margin-bottom:5px}
+    .capture-guide-list{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:0;padding:0;list-style:none;color:#657168;font-size:9px;line-height:1.5}
+    .capture-guide-list li::before{content:"•";color:var(--green);font-weight:700;margin-right:5px}
+    .focus-note{font-size:9px;color:#8b6850;line-height:1.5;margin-top:6px}
     .photo-stage{display:flex;gap:14px;align-items:center}
     .photo-stage .photo-preview{width:104px;height:128px;border:1px dashed #d9dfd8}
     .photo-stage .photo-preview img{object-fit:contain}
@@ -115,6 +120,9 @@
     .ocr-result details{margin-top:8px}
     .ocr-result summary{cursor:pointer;color:var(--green)}
     .ocr-result pre{max-height:110px;overflow:auto;white-space:pre-wrap;word-break:break-word;color:#5e6961;font:inherit;font-size:10px;line-height:1.55;margin:7px 0 0}
+    .ocr-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+    .ocr-confidence{display:block;font-weight:400;color:var(--muted);margin-top:4px}
+    .ocr-methods{font-weight:400;color:var(--muted);margin-top:5px}
     .form-photo{display:flex;align-items:center;gap:10px}
     .form-photo-preview{width:46px;height:52px;display:grid;place-items:center;overflow:hidden;border-radius:8px;background:#f3f3ed;color:#8a948b;font-size:18px;flex:none}
     .form-photo-preview img{width:100%;height:100%;object-fit:cover}
@@ -147,6 +155,7 @@
       .card-owner{font-size:9px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .card-actions{display:flex;gap:5px;flex:none}.card-actions .button{padding:7px 8px;font-size:9px}
       .inventory-foot{padding:10px 13px;font-size:9px}.modal{max-height:calc(100dvh - 18px);border-radius:14px}.modal-head{padding:15px 15px 12px}.form{padding:13px 15px 16px}.form-grid{gap:10px}.field label{font-size:9px}.field input,.field select{height:39px}
+      .photo-step{padding:13px 14px 16px}.capture-guide-list{grid-template-columns:1fr}.photo-stage{align-items:flex-start;flex-direction:column}.photo-stage .photo-preview{width:100%;height:clamp(150px,33vh,245px)}.photo-stage-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px}.photo-stage-actions input{grid-column:1/-1;width:100%}.photo-stage-actions button{width:100%;min-height:40px}
       .toast{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
     }
     @media(max-width:360px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.subheading{display:none}.card-price{gap:3px}.price-value{font-size:9px}}
@@ -190,8 +199,13 @@
     <div class="modal">
       <div class="modal-head"><div><div class="modal-title" id="wineModalTitle">新增寄放酒品</div><div class="modal-desc" id="wineModalDesc">先拍下酒標，試著讀取酒款資訊，再確認內容。</div></div><button class="close" data-close aria-label="關閉">×</button></div>
       <section class="photo-step" id="photoStep">
-        <div class="photo-step-title">第 1 步・拍攝酒標</div>
-        <div class="privacy-note">照片留在這台裝置並由瀏覽器本機辨識，不會上傳照片或辨識文字。首次使用需連網向 jsDelivr／Tesseract 模型站下載 OCR 程式與語言模型；無法載入時仍可手動輸入。</div>
+        <div class="photo-step-title">第 1 步・拍攝正面酒標</div>
+        <div class="privacy-note">照片留在這台裝置並由瀏覽器本機辨識，不會上傳照片或辨識文字。會比較原圖、灰階增強與安全裁切版本，首次需連網下載 OCR 程式／中英文模型；不做自動旋轉或去反光，無法載入模型仍可手動輸入。</div>
+        <div class="capture-guide">
+          <div class="capture-guide-title">拍清楚一點，辨識會更有機會成功</div>
+          <ul class="capture-guide-list"><li>正面酒標朝向鏡頭</li><li>讓酒標填滿取景範圍</li><li>光線均勻，避開閃光反光</li><li>點一下酒標文字對焦，再穩住手機</li></ul>
+          <div class="focus-note">相機對焦由 iPhone 與瀏覽器控制；若畫面模糊，請重新點按酒標、移動到較亮處後重拍。</div>
+        </div>
         <div class="photo-stage">
           <div class="photo-preview" id="photoPreview">📷</div>
           <div class="photo-stage-actions">
@@ -204,7 +218,7 @@
         <div class="ocr-progress" id="ocrProgress" hidden><span id="ocrProgressBar"></span></div>
       </section>
       <form class="form" id="wineForm" hidden>
-        <div class="ocr-result" id="ocrResult" hidden><strong id="ocrResultSummary"></strong><details><summary>檢視辨識出的原始文字</summary><pre id="ocrText"></pre></details></div>
+        <div class="ocr-result" id="ocrResult" hidden><strong id="ocrResultSummary"></strong><span class="ocr-confidence" id="ocrConfidence"></span><div class="ocr-methods" id="ocrMethods"></div><details open><summary>確認原始文字與辨識信心</summary><pre id="ocrText"></pre></details><div class="ocr-actions"><button class="button small" type="button" id="ocrRetry">重試辨識</button><button class="button small" type="button" id="ocrRetake">重拍／更換酒標</button></div></div>
         <div class="form-grid">
           <div class="field full"><label>酒標照片</label><div class="form-photo"><div class="form-photo-preview" id="formPhotoPreview">📷</div><div><div class="form-photo-actions"><button class="button small" type="button" id="changePhoto">重新拍攝／更換照片</button><button class="button small" type="button" id="removePhoto">移除照片</button></div><div class="field-hint" id="formOcrNote">辨識結果只是預填建議，請核對酒標後再儲存。</div></div></div></div>
           <div class="field full"><label for="wineName">品名 *</label><input id="wineName" name="name" required maxlength="80" placeholder="例如：山崎 12 年"></div>
@@ -241,7 +255,8 @@
       const STORAGE_KEY = "consignment-wine-ledger-v1";
       const $ = id => document.getElementById(id);
       let wines = load();
-      let editingId = null, stockId = null, photoData = "", ocrWorkerPromise = null;
+      let editingId = null, stockId = null, photoData = "", ocrWorkerPromise = null, ocrPassLabel = "";
+      let lastOCRSuggestions = {};
       let toastTimer;
       function load() {
         try {
@@ -318,6 +333,127 @@
         status.textContent = message;
         status.className = `ocr-status${kind ? ` ${kind}` : ""}`;
       }
+      function loadPhotoImage(source) {
+        return new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = () => reject(new Error("無法讀取酒標照片"));
+          image.src = source;
+        });
+      }
+      function imageCanvas(image, maxDimension) {
+        const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        canvas.getContext("2d", {willReadFrequently:true}).drawImage(image, 0, 0, canvas.width, canvas.height);
+        return canvas;
+      }
+      function trimLightMargins(canvas) {
+        const context = canvas.getContext("2d", {willReadFrequently:true});
+        const {width,height} = canvas;
+        const pixels = context.getImageData(0, 0, width, height).data;
+        const rowLimit = Math.max(2, Math.floor(width * 0.004));
+        const columnLimit = Math.max(2, Math.floor(height * 0.004));
+        const hasInk = (index) => {
+          const luminance = pixels[index] * 0.299 + pixels[index + 1] * 0.587 + pixels[index + 2] * 0.114;
+          return pixels[index + 3] > 16 && luminance < 238;
+        };
+        let top = 0, bottom = height - 1, left = 0, right = width - 1;
+        function rowHasInk(y) {
+          let count = 0, stride = Math.max(1, Math.floor(width / 2400));
+          for (let x = 0; x < width; x += stride) {
+            if (hasInk((y * width + x) * 4) && ++count >= rowLimit) return true;
+          }
+          return false;
+        }
+        function columnHasInk(x) {
+          let count = 0, stride = Math.max(1, Math.floor(height / 2400));
+          for (let y = 0; y < height; y += stride) {
+            if (hasInk((y * width + x) * 4) && ++count >= columnLimit) return true;
+          }
+          return false;
+        }
+        while (top < height * 0.35 && !rowHasInk(top)) top++;
+        while (bottom > height * 0.65 && !rowHasInk(bottom)) bottom--;
+        while (left < width * 0.35 && !columnHasInk(left)) left++;
+        while (right > width * 0.65 && !columnHasInk(right)) right--;
+        const marginX = Math.round(width * 0.045), marginY = Math.round(height * 0.045);
+        left = Math.max(0, left - marginX); right = Math.min(width - 1, right + marginX);
+        top = Math.max(0, top - marginY); bottom = Math.min(height - 1, bottom + marginY);
+        const cropWidth = right - left + 1, cropHeight = bottom - top + 1;
+        const areaRatio = (cropWidth * cropHeight) / (width * height);
+        if (areaRatio > 0.92 || cropWidth < width * 0.45 || cropHeight < height * 0.45) return canvas;
+        const cropped = document.createElement("canvas");
+        cropped.width = cropWidth;
+        cropped.height = cropHeight;
+        cropped.getContext("2d").drawImage(canvas, left, top, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight);
+        return cropped;
+      }
+      function enhanceLabel(canvas) {
+        const {width,height} = canvas;
+        const context = canvas.getContext("2d", {willReadFrequently:true});
+        const image = context.getImageData(0, 0, width, height);
+        const source = image.data, histogram = new Uint32Array(256);
+        for (let index = 0; index < source.length; index += 4) {
+          const gray = Math.round(source[index] * 0.299 + source[index + 1] * 0.587 + source[index + 2] * 0.114);
+          histogram[gray]++;
+        }
+        const pixels = width * height;
+        function percentile(target) {
+          let cumulative = 0;
+          for (let gray = 0; gray < 256; gray++) {
+            cumulative += histogram[gray];
+            if (cumulative >= pixels * target) return gray;
+          }
+          return 255;
+        }
+        const low = percentile(0.02), high = percentile(0.98);
+        const spread = Math.max(80, high - low);
+        const grayscale = new Uint8ClampedArray(pixels);
+        for (let index = 0, pixel = 0; index < source.length; index += 4, pixel++) {
+          const gray = source[index] * 0.299 + source[index + 1] * 0.587 + source[index + 2] * 0.114;
+          grayscale[pixel] = Math.max(0, Math.min(255, Math.round(((gray - low) * 255) / spread)));
+        }
+        const output = context.createImageData(width, height), dest = output.data;
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            const pixel = y * width + x;
+            const center = grayscale[pixel];
+            let blur = center, neighbors = 1;
+            if (x > 0) { blur += grayscale[pixel - 1]; neighbors++; }
+            if (x + 1 < width) { blur += grayscale[pixel + 1]; neighbors++; }
+            if (y > 0) { blur += grayscale[pixel - width]; neighbors++; }
+            if (y + 1 < height) { blur += grayscale[pixel + width]; neighbors++; }
+            const sharpened = Math.max(0, Math.min(255, Math.round(center * 1.28 - (blur / neighbors) * 0.28)));
+            const offset = pixel * 4;
+            dest[offset] = sharpened; dest[offset + 1] = sharpened; dest[offset + 2] = sharpened; dest[offset + 3] = 255;
+          }
+        }
+        context.putImageData(output, 0, 0);
+        return canvas;
+      }
+      async function makeOCRVariants(source) {
+        const image = await loadPhotoImage(source);
+        const original = imageCanvas(image, 1800);
+        const enhanced = enhanceLabel(imageCanvas(image, 1800));
+        const cropped = trimLightMargins(imageCanvas(image, 1800));
+        const croppedEnhanced = enhanceLabel(cropped);
+        return [
+          {name:"原始高解析照片", image:original.toDataURL("image/png")},
+          {name:"灰階對比與輕度銳化", image:enhanced.toDataURL("image/png")},
+          {name:cropped.width === original.width && cropped.height === original.height ? "未找到安全空白邊，保留整張照片並增強" : "安全裁切空白邊＋灰階對比銳化", image:croppedEnhanced.toDataURL("image/png")}
+        ];
+      }
+      function scoreOCR(data, parsed) {
+        const overall = Number.isFinite(Number(data.confidence)) ? Number(data.confidence) : 0;
+        const lines = getLines(data).filter(line => line.text.length >= 3);
+        const lineConfidence = lines.length
+          ? lines.reduce((sum, line) => sum + line.confidence, 0) / lines.length
+          : overall;
+        const usefulFields = ["name","year","category","region"].filter(key => parsed[key]).length;
+        return overall * 0.62 + lineConfidence * 0.28 + usefulFields * 2.5;
+      }
       function loadTesseract() {
         if (window.Tesseract) return Promise.resolve(window.Tesseract);
         return new Promise((resolve, reject) => {
@@ -345,9 +481,11 @@
               if (message.status === "recognizing text") {
                 const percent = Math.max(0, Math.min(100, Math.round((message.progress || 0) * 100)));
                 $("ocrProgressBar").style.width = `${percent}%`;
-                setOCRStatus(`正在本機辨識酒標… ${percent}%`);
+                $("ocrResultSummary").textContent = `${ocrPassLabel}… ${percent}%`;
+              } else if (message.status === "loading language traineddata") {
+                setOCRStatus("首次使用需下載中英文辨識模型，請稍候…");
               } else if (message.status) {
-                setOCRStatus(message.status === "loading language traineddata" ? "正在下載中英文辨識模型（僅首次使用）…" : "正在準備本機辨識模型…");
+                setOCRStatus("正在準備本機辨識模型…");
               }
             }
           }, {
@@ -362,63 +500,107 @@
         return ocrWorkerPromise;
       }
       const regionTerms = [
-        [/napa valley/i, "美國・納帕谷"], [/bordeaux/i, "法國・波爾多"], [/bourgogne|burgundy/i, "法國・勃根地"],
-        [/champagne/i, "法國・香檳區"], [/barossa valley/i, "澳洲・巴羅莎谷"], [/rioja/i, "西班牙・里奧哈"],
-        [/marlborough/i, "紐西蘭・馬爾堡"], [/tuscany|toscana/i, "義大利・托斯卡尼"], [/barolo/i, "義大利・巴羅洛"],
-        [/speyside/i, "蘇格蘭・斯佩賽"], [/山崎|yamazaki/i, "日本・山崎"]
+        [/napa valley|napa|納帕谷/i, "美國・納帕谷"], [/bordeaux|波爾多/i, "法國・波爾多"],
+        [/bourgogne|burgundy|勃根地|布根地/i, "法國・勃根地"], [/champagne|香檳區/i, "法國・香檳區"],
+        [/barossa valley|barossa|巴羅莎/i, "澳洲・巴羅莎谷"], [/rioja|里奧哈/i, "西班牙・里奧哈"],
+        [/marlborough|馬爾堡/i, "紐西蘭・馬爾堡"], [/tuscany|toscana|托斯卡尼/i, "義大利・托斯卡尼"],
+        [/barolo|巴羅洛/i, "義大利・巴羅洛"], [/speyside|斯佩賽/i, "蘇格蘭・斯佩賽"],
+        [/yamazaki|山崎/i, "日本・山崎"], [/scotland|蘇格蘭/i, "蘇格蘭"],
+        [/\bjapan\b|日本/i, "日本"], [/\bfrance\b|法國/i, "法國"], [/\bitaly\b|義大利/i, "義大利"],
+        [/\bspain\b|西班牙/i, "西班牙"], [/\baustralia\b|澳洲|澳大利亞/i, "澳洲"],
+        [/\bnew zealand\b|紐西蘭/i, "紐西蘭"], [/\bcalifornia\b|加州/i, "美國・加州"]
       ];
+      const categoryRules = [
+        [/\bwhisk(?:y|ey)\b|威士忌|ウイスキー/i, "威士忌"],
+        [/\bbrandy\b|白蘭地/i, "白蘭地"],
+        [/\bchampagne\b|\bsparkling\b|香檳/i, "香檳"],
+        [/\bsake\b|\bjunmai\b|\bdaiginjo\b|清酒|純米|大吟[釀醸]|本釀造/i, "清酒"],
+        [/\bwhite wine\b|\bsauvignon blanc\b|\bchardonnay\b|白酒/i, "白酒"],
+        [/\bred wine\b|\bcabernet\b|\bmerlot\b|\bpinot noir\b|\bshiraz\b|\bsangiovese\b|紅酒/i, "紅酒"]
+      ];
+      function normalizeOCRLine(value) {
+        return String(value || "")
+          .replace(/([\u3400-\u9fff])\s+(?=[\u3400-\u9fff])/g, "$1")
+          .replace(/[ \t]+/g, " ")
+          .replace(/^[|｜•·\s]+|[|｜•·\s]+$/g, "")
+          .trim();
+      }
+      function hasPattern(pattern, text) {
+        return pattern.test(text) || pattern.test(text.replace(/\s+/g, ""));
+      }
+      function getLines(data) {
+        const overall = Number.isFinite(Number(data.confidence)) ? Number(data.confidence) : 0;
+        return (data.lines || []).map(line => ({
+          text: normalizeOCRLine(line.text),
+          confidence: Number.isFinite(Number(line.confidence)) ? Number(line.confidence) : overall
+        })).filter(line => line.text);
+      }
+      function isYearOrPriceLine(text) {
+        const clean = text.replace(/[,，]/g, "").trim();
+        if (/(?:NT\$|TWD|USD|EUR|GBP|JPY|¥|￥|\$|€|£)\s*\d|\d\s*(?:元|NTD)\b/i.test(clean)) return true;
+        if (/\b(?:price|retail|srp|msrp|price tag|酒價|價格|售價)\b|價格|售價|酒價/i.test(clean)) return true;
+        if (/\b\d+(?:\.\d+)?\s*(?:ml|cl|lit(?:er|re)s?|l|%|proof|vol)\b/i.test(clean)) return true;
+        if (/\b(?:alc(?:ohol)?\.?|abv)\b|酒精濃度/i.test(clean)) return true;
+        if (/^\D{0,8}(?:19\d{2}|20[0-3]\d)\D{0,8}$/.test(clean)) return true;
+        return /^\d[\d\s.,/-]*$/.test(clean);
+      }
       function parseLabel(data) {
         const raw = String(data.text || "").trim();
-        const overall = Number(data.confidence) || 0;
-        const lines = (data.lines || []).map(line => ({
-          text: String(line.text || "").trim(),
-          confidence: Number(line.confidence) || overall
-        })).filter(line => line.text);
-        const trusted = lines.filter(line => line.confidence >= 58);
-        const result = {name:"", year:"", category:"", region:"", confidence:Math.round(overall), raw};
-        const yearLine = trusted.find(line => {
-          const hasYear = /\b(?:19\d{2}|20[0-3]\d)\b/.test(line.text);
-          const isVintageContext = /\b(vintage|mill[eé]sime)\b|年份|年分/i.test(line.text);
-          return hasYear && (isVintageContext || /^\D{0,4}(?:19\d{2}|20[0-3]\d)\D{0,4}$/.test(line.text));
-        });
-        if (yearLine && yearLine.confidence >= 65) {
-          const match = yearLine.text.match(/\b(?:19\d{2}|20[0-3]\d)\b/);
-          if (match) result.year = match[0];
+        const overall = Number.isFinite(Number(data.confidence)) ? Number(data.confidence) : 0;
+        const lines = getLines(data);
+        const result = {name:"", year:"", category:"", region:"", confidence:Math.round(overall), fieldConfidence:{}, raw};
+        const yearCandidates = lines.map(line => {
+          const match = line.text.match(/(?:19\d{2}|20[0-3]\d)/);
+          const explicit = /\b(vintage|mill[eé]sime|year)\b|年份|年分|ヴィンテージ/i.test(line.text);
+          const isolated = match && /^\D{0,8}(?:19\d{2}|20[0-3]\d)\D{0,8}$/.test(line.text);
+          const currencyOrPrice = /(?:NT\$|TWD|USD|EUR|GBP|JPY|¥|￥|\$|€|£)\s*\d|\d[\d,.\s]*(?:元|NTD|TWD|USD|EUR|GBP|JPY|¥|￥|\$|€|£)/i.test(line.text)
+            || /\b(?:price|retail|srp|msrp)\b|價格|售價|酒價/i.test(line.text);
+          return match && (explicit || isolated) && !currencyOrPrice
+            ? {...line, value:match[0]} : null;
+        }).filter(Boolean).sort((a,b) => b.confidence - a.confidence);
+        if (yearCandidates.length && overall >= 58 && yearCandidates[0].confidence >= 75) {
+          result.year = yearCandidates[0].value;
+          result.fieldConfidence.year = Math.round(yearCandidates[0].confidence);
         }
-        const searchable = trusted.map(line => line.text).join("\n");
-        const compactSearchable = searchable.replace(/\s+/g, "");
-        const categoryRules = [
-          [/\bwhisk(?:y|ey)\b|威士忌/i, "威士忌"],
-          [/\bbrandy\b|白蘭地/i, "白蘭地"],
-          [/\bchampagne\b|\bsparkling\b|香檳/i, "香檳"],
-          [/\bsake\b|\bjunmai\b|\bdaiginjo\b|清酒|純米|大吟[釀醸]|本釀造/i, "清酒"],
-          [/\bwhite wine\b|\bsauvignon blanc\b|\bchardonnay\b|白酒/i, "白酒"],
-          [/\bred wine\b|\bcabernet\b|\bmerlot\b|\bpinot noir\b|\bshiraz\b|\bsangiovese\b|紅酒/i, "紅酒"]
-        ];
-        const category = categoryRules.find(rule => rule[0].test(searchable) || rule[0].test(compactSearchable));
-        if (category) result.category = category[1];
-        for (const [pattern, region] of regionTerms) {
-          if (pattern.test(searchable) || pattern.test(compactSearchable)) { result.region = region; break; }
+        const categoryEvidence = lines.map(line => {
+          const match = categoryRules.find(([pattern]) => hasPattern(pattern, line.text));
+          return match ? {...line, value:match[1]} : null;
+        }).filter(line => line && line.confidence >= 72).sort((a,b) => b.confidence - a.confidence);
+        if (categoryEvidence.length) {
+          result.category = categoryEvidence[0].value;
+          result.fieldConfidence.category = Math.round(categoryEvidence[0].confidence);
         }
-        const candidates = trusted.filter(line => {
+        const regionEvidence = lines.map(line => {
+          const match = regionTerms.find(([pattern]) => hasPattern(pattern, line.text));
+          return match ? {...line, value:match[1]} : null;
+        }).filter(line => line && line.confidence >= 78).sort((a,b) => b.confidence - a.confidence);
+        if (regionEvidence.length) {
+          result.region = regionEvidence[0].value;
+          result.fieldConfidence.region = Math.round(regionEvidence[0].confidence);
+        }
+        const candidates = lines.filter(line => {
           const text = line.text;
-          const compactText = text.replace(/\s+/g, "");
-          if (line.confidence < 70 || text.length < 3 || text.length > 60) return false;
-          if (/^\d[\d\s.,%°-]*$/.test(text) || /\b\d{2,4}\s?(?:ml|cl|l|%|vol)\b/i.test(text)) return false;
-          if (/\b(?:vintage|alcohol|alc|vol|bottled|estate bottled|product of|imported by)\b|年份|酒精濃度/i.test(text)) return false;
-          if (categoryRules.some(([pattern]) => pattern.test(text) || pattern.test(compactText))) return false;
-          if (/\b(?:19\d{2}|20[0-3]\d)\b/.test(text) && text.replace(/\b(?:19\d{2}|20[0-3]\d)\b/g, "").trim().length < 3) return false;
-          if (regionTerms.some(([pattern]) => (pattern.test(text) || pattern.test(compactText)) && !/\d/.test(text) && text.length < 24 && text.split(/\s+/).length <= 2)) return false;
+          if (line.confidence < 80 || overall < 62 || text.length < 3 || text.length > 50) return false;
+          if (isYearOrPriceLine(text) || /(?:19\d{2}|20[0-3]\d)/.test(text)) return false;
+          if (/\b(?:vintage|mill[eé]sime|year|alcohol|alc|vol|bottled|estate bottled|product of|imported by|contains sulfites)\b|年份|年分|酒精濃度|裝瓶|葡萄酒|酒精/i.test(text)) return false;
+          if (categoryRules.some(([pattern]) => hasPattern(pattern, text))) return false;
+          if (regionTerms.some(([pattern]) => hasPattern(pattern, text)) && text.split(/\s+/).length <= 2) return false;
           return /[A-Za-z\u3400-\u9fff]/.test(text);
         }).sort((a,b) => b.confidence - a.confidence);
-        if (candidates.length && overall >= 55) result.name = candidates[0].text;
+        if (candidates.length) {
+          result.name = candidates[0].text;
+          result.fieldConfidence.name = Math.round(candidates[0].confidence);
+        }
         return result;
       }
       function fillUnenteredSuggestions(suggestions) {
         const form = $("wineForm").elements;
         for (const key of ["name","year","category","region"]) {
-          if (suggestions[key] && !String(form[key].value).trim()) form[key].value = suggestions[key];
+          const current = String(form[key].value).trim();
+          const previousSuggestion = lastOCRSuggestions[key] || "";
+          if (!current || (previousSuggestion && current === previousSuggestion)) form[key].value = suggestions[key] || "";
         }
+        lastOCRSuggestions = Object.fromEntries(["name","year","category","region"].map(key => [key, suggestions[key] || ""]));
       }
       function showForm() {
         $("photoStep").hidden = true;
@@ -429,19 +611,61 @@
         if (!photoData) { setOCRStatus("請先拍攝或選擇酒標照片。", "error"); return; }
         $("runOcr").disabled = true;
         $("manualEntry").disabled = true;
-        $("ocrResult").hidden = true;
+        $("ocrRetry").disabled = true;
+        $("ocrRetake").disabled = true;
+        $("ocrResult").hidden = false;
         $("ocrProgress").hidden = false;
         $("ocrProgressBar").style.width = "0";
+        $("ocrResultSummary").textContent = "正在準備本機辨識模型…";
+        $("ocrConfidence").textContent = "";
+        $("ocrMethods").textContent = "";
         setOCRStatus("正在準備本機辨識模型…");
         try {
           const worker = await getOCRWorker();
-          const result = await worker.recognize(photoData);
-          const suggestions = parseLabel(result.data || {});
+          const variants = await makeOCRVariants(photoData);
+          const pageModes = [
+            {value:"11", name:"散佈文字模式"},
+            {value:"6", name:"區塊文字模式"}
+          ];
+          const attempts = [];
+          const total = variants.length * pageModes.length;
+          for (const mode of pageModes) {
+            await worker.setParameters({tessedit_pageseg_mode:mode.value, preserve_interword_spaces:"1"});
+            for (const [index, variant] of variants.entries()) {
+              ocrPassLabel = `第 ${attempts.length + 1}/${total} 次：${variant.name}・${mode.name}`;
+              $("ocrProgressBar").style.width = "0";
+              $("ocrResultSummary").textContent = `本機辨識中：${ocrPassLabel}`;
+              setOCRStatus(ocrPassLabel);
+              try {
+                const recognized = await worker.recognize(variant.image);
+                const parsed = parseLabel(recognized.data || {});
+                attempts.push({
+                  variant:variant.name,
+                  mode:mode.name,
+                  parsed,
+                  data:recognized.data || {},
+                  score:scoreOCR(recognized.data || {}, parsed)
+                });
+              } catch (error) {
+                console.warn(`OCR ${ocrPassLabel} 失敗`, error);
+              }
+            }
+          }
+          if (!attempts.length) throw new Error("所有本機辨識策略均未成功");
+          attempts.sort((a,b) => b.score - a.score);
+          const best = attempts[0];
+          const suggestions = best.parsed;
           fillUnenteredSuggestions(suggestions);
           const filled = ["name","year","category","region"].filter(key => suggestions[key]);
+          const fieldNames = {name:"品名",year:"年份",category:"酒類",region:"產區"};
           $("ocrResultSummary").textContent = filled.length
-            ? `已預填 ${filled.map(key => ({name:"品名",year:"年份",category:"酒類",region:"產區"}[key])).join("、")}；整體辨識信心約 ${suggestions.confidence}%。請逐項核對，必要時自行修正。`
-            : `辨識信心約 ${suggestions.confidence}%，沒有足夠把握可預填的酒款資料；請參考原始文字自行確認。`;
+            ? `最佳結果來自「${best.variant}・${best.mode}」。只預填通過信心門檻的欄位：${filled.map(key => fieldNames[key]).join("、")}。`
+            : `最佳結果來自「${best.variant}・${best.mode}」，但沒有欄位達到安全預填門檻；請手動確認。`;
+          const averageFieldConfidence = filled.length
+            ? Math.round(filled.reduce((sum,key) => sum + suggestions.fieldConfidence[key], 0) / filled.length)
+            : 0;
+          $("ocrConfidence").textContent = `整體信心 ${suggestions.confidence}%・預填欄位平均信心 ${averageFieldConfidence}%${filled.length ? `（${filled.map(key => `${fieldNames[key]} ${suggestions.fieldConfidence[key]}%`).join("、")}）` : ""}。OCR 信心是引擎參考值，不保證正確。`;
+          $("ocrMethods").textContent = `已比較 ${attempts.length} 組本機結果；${attempts.map(item => `${item.variant}／${item.mode}（OCR ${item.parsed.confidence}%）`).join("・")}`;
           $("ocrText").textContent = suggestions.raw || "未辨識到文字。";
           $("ocrResult").hidden = false;
           $("formOcrNote").textContent = "辨識預填僅供參考；請對照照片和原始辨識文字，核對或修正後再儲存。";
@@ -449,11 +673,20 @@
           showForm();
         } catch (error) {
           console.error("酒標本機 OCR 失敗", error);
-          setOCRStatus("無法載入或執行本機 OCR（可能是網路或瀏覽器限制）。照片未上傳；可重新嘗試或改為手動輸入。", "error");
+          const fallback = "本機 OCR 無法載入或執行（可能是網路、模型或瀏覽器限制）。照片未上傳；可重試或手動輸入。";
+          $("ocrResultSummary").textContent = fallback;
+          $("ocrConfidence").textContent = "";
+          $("ocrMethods").textContent = "";
+          $("ocrText").textContent = "";
+          $("ocrResult").hidden = false;
+          setOCRStatus(fallback, "error");
         } finally {
           $("runOcr").disabled = !photoData;
           $("manualEntry").disabled = false;
+          $("ocrRetry").disabled = false;
+          $("ocrRetake").disabled = false;
           $("ocrProgress").hidden = true;
+          ocrPassLabel = "";
         }
       }
       function openEditor(wine) {
@@ -466,6 +699,7 @@
           if (wine) form[key].value = wine[key] == null ? "" : wine[key];
         }
         if (!wine) { form.quantity.value = 1; form.status.value = "selling"; }
+        lastOCRSuggestions = {};
         showPhoto(wine ? wine.photo : "");
         $("photoStep").hidden = !!wine;
         $("wineForm").hidden = !wine;
@@ -508,6 +742,8 @@
       document.querySelectorAll(".overlay").forEach(box => box.addEventListener("click",event => {if(event.target===box)closeModals();}));
       document.addEventListener("keydown",event => {if(event.key==="Escape")closeModals();});
       $("runOcr").addEventListener("click", recognizeLabel);
+      $("ocrRetry").addEventListener("click", recognizeLabel);
+      $("ocrRetake").addEventListener("click", () => $("changePhoto").click());
       $("manualEntry").addEventListener("click", () => {
         $("formOcrNote").textContent = photoData
           ? "尚未執行辨識；可依照片手動輸入，也可返回上一步辨識。"
@@ -536,14 +772,16 @@
           const img = new Image();
           img.onerror = () => toast("無法處理這張照片，請換一張圖片。");
           img.onload = () => {
-            const scale = Math.min(1,1000/Math.max(img.width,img.height));
+            const scale = Math.min(1,1800/Math.max(img.width,img.height));
             const canvas = document.createElement("canvas");
             canvas.width=Math.max(1,Math.round(img.width*scale)); canvas.height=Math.max(1,Math.round(img.height*scale));
             canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-            showPhoto(canvas.toDataURL("image/jpeg",0.76));
+            showPhoto(canvas.toDataURL("image/jpeg",0.88));
             $("runOcr").disabled = false;
             $("ocrResult").hidden = true;
             $("ocrProgress").hidden = true;
+            $("ocrConfidence").textContent = "";
+            $("ocrMethods").textContent = "";
             setOCRStatus("照片已就緒。點選「辨識酒標資訊」，或選擇手動輸入。");
           };
           img.src=reader.result;
